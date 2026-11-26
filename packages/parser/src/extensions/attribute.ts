@@ -213,8 +213,8 @@ function enterAttributeSequence(this: CompileContext): void {
 
 function exitAttirbute(this: CompileContext): void {
 	const data = this.data
-	if (data.class && data.class.length > 0) data.attr.class = data.class
-	if (data.id && data.id.length > 0) data.attr.id = data.id
+	if (data.class && data.class.length > 0) data.attr.class = data.class.join(' ')
+	if (data.id && data.id.length > 0) data.attr.id = data.id[0]
 	if (data.exp && data.exp.length > 0) data.attr.svelteExpression = data.exp
 }
 

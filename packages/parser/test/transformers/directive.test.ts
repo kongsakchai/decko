@@ -2,16 +2,17 @@ import { Parent } from 'mdast'
 import { VFile } from 'vfile'
 import { describe, expect, it, vi } from 'vitest'
 
-import { directiveTransformer, parseYAML } from '../../src/transformers/directive'
-import { SlideContext } from '../../src/types'
+import { directiveTransformer, parseYAML } from '../../src/transformers/directive.js'
+import { ParserContext } from '../../src/types.js'
 
 describe('directive transformer', () => {
 	it('should merge directive into slide', async () => {
-		const context: SlideContext = {
-			slides: [{ breakIndex: 0, global: { a: 1 }, directive: { b: 1 } }],
+		const context: ParserContext = {
+			slides: [{ breakIndex: 0, directive: { b: 1 } }],
 			style: [],
 			script: [],
-			extra: {}
+			data: {},
+			global: {}
 		}
 		const node = {
 			type: 'root',
@@ -39,7 +40,7 @@ describe('directive transformer', () => {
 		warn.mockRestore()
 
 		expect(context.slides[0].directive).toEqual({ b: 1, title: 'Hello' })
-		expect(context.slides[0].global).toEqual({ a: 1, theme: 'dark' })
+		expect(context.global).toEqual({ theme: 'dark' })
 
 		expect(node.children).toHaveLength(5)
 		expect(node.children[0]).toEqual({ type: 'html', value: '<!--\n-->' })

@@ -1,56 +1,35 @@
-import { Action, useSlideContext } from '../context/index.js'
-import type { Step } from '../transforms/step.js'
+import type { StepAction } from '@/transforms/step.js'
 
-export interface Stepper {
-	index: number
-	steps: Step[]
+import lz from 'lz-string'
+
+const cache = new Map<string, StepAction[]>()
+
+function decodeSteps(encoded: string): StepAction[] {
+	const cached = cache.get(encoded)
+	if (cached) return cached
+
+	const json = lz.decompressFromBase64(encoded)
+	if (!json) return []
+
+	try {
+		const steps: StepAction[] = JSON.parse(json)
+		if (!Array.isArray(steps)) return []
+
+		cache.set(encoded, steps)
+		return steps
+	} catch {
+		return []
+	}
 }
 
-function next(node: HTMLElement, stepper: Stepper, step: number) {
-	const steps = stepper.steps
-	let index = stepper.index
-	while (index < steps.length && steps[index][0] <= step) {
-		steps[index++][1].forEach((data) => {
-			if (data.action === 'add') {
-				node.classList.add(...data.class)
-			} else {
-				node.classList.remove(...data.class)
-			}
-		})
-	}
-	stepper.index = index
-}
+export function stepperClass(encodedSteps: string, curStep: number) {
+	const steps = decodeSteps(encodedSteps)
 
-function prev(node: HTMLElement, stepper: Stepper, step: number) {
-	const steps = stepper.steps
-	let index = stepper.index
-	while (index > 0 && steps[index - 1][0] > step) {
-		steps[--index][1].forEach((data) => {
-			if (data.action === 'remove') {
-				node.classList.add(...data.class)
-			} else {
-				node.classList.remove(...data.class)
-			}
-		})
-	}
-	stepper.index = index
-}
+	const result = steps.flatMap((s) => {
+		if (s.inactive != null && curStep >= s.inactive) return []
+		if (curStep < s.active) return []
+		return s.class
+	})
 
-const cache = new WeakMap<HTMLElement, Stepper>()
-
-export function stepper(page: number, steps: Step[]) {
-	const slideCtx = useSlideContext()
-
-	return (node: HTMLElement) => {
-		if (slideCtx.page !== page) return
-		if (!cache.has(node)) cache.set(node, { index: 0, steps: steps })
-
-		const stepper = cache.get(node)!
-
-		if (slideCtx.action === Action.PREVIOUS) {
-			prev(node, stepper, slideCtx.step)
-		} else {
-			next(node, stepper, slideCtx.step)
-		}
-	}
+	return result.join(' ')
 }

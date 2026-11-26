@@ -2,11 +2,11 @@ import type { Root } from 'mdast'
 import type { Transformer } from 'unified'
 import { visit } from 'unist-util-visit'
 
-import { SlideContext } from '../types'
+import { ParserContext } from '../types.js'
 
 export function alertTransformer(): Transformer {
 	return (tree, vfile) => {
-		const ctx = vfile.context as SlideContext
+		const ctx = vfile.context as ParserContext
 		visit(tree as Root, 'heading', (node, index, parent) => {
 			if (typeof index !== 'number' || !parent) return
 

@@ -6,33 +6,33 @@ export type { Node, Parent, Root, RootContent }
 
 export type Attribute = Record<string, string | number | boolean | (string | number)[] | null | undefined>
 
-export type Directive = Record<string, unknown>
+export type Data = Record<string, unknown>
 
-export interface SlideData {
+export type Directive = Data
+
+interface SlideBase {
 	directive?: Directive
-	title?: string
 }
 
-export interface SlideContextData extends SlideData {
+export interface SlideIndex extends SlideBase {
 	breakIndex: number
-	global?: Directive
 }
 
-export interface SlideHeader {
+export interface Header {
 	depth: number
 	text: string
 	index: number
 }
 
-export interface SlideContext {
-	slides: SlideContextData[]
+export interface ParserContext {
+	slides: SlideIndex[]
 	style: string[]
 	script: string[]
-	heading: SlideHeader[]
-	extra: Directive
+	data: Data
+	global: Directive
 }
 
-export interface SlideInfo extends SlideData {
+export interface SlideInfo extends SlideBase {
 	index: number
 	content: string
 }
@@ -41,7 +41,7 @@ export interface SlideResult {
 	slides: SlideInfo[]
 	style: string[]
 	script: string[]
-	extra: Directive
+	data: Directive
 }
 
 // Transformers
@@ -51,8 +51,8 @@ export interface CodeContext {
 	code: string
 	meta: string
 	attrs: Attribute
-	slideCtx: SlideContext
-	slide: SlideData
+	slideCtx: ParserContext
+	slide: SlideBase
 }
 
 export type CodeHighlighter = (ctx: CodeContext) => Promise<HastRoot | HastRootContent | Raw>
@@ -70,8 +70,8 @@ export interface ExtensionContext {
 	parents: Parent[]
 
 	attrs: Attribute
-	slideCtx: SlideContext
-	currentSlide: SlideData
+	slideCtx: ParserContext
+	currentSlide: SlideBase
 }
 
 export type Extension = (ctx: ExtensionContext) => void

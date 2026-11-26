@@ -1,25 +1,19 @@
 import type { Attribute, Extension } from '@deckomd/parser'
 
-import { asNumber, asString } from '../logic/utils.js'
+import lz from 'lz-string'
+
+import { asNumber, asString } from '../utils.js'
 
 const STEP_ATTR_PATTERN = /^step-(\d+)(?:-(\d+))?$/
 
-export type Step = [number, StepAction[]]
-
-interface StepAction {
+export interface StepAction {
 	class: string[]
-	action: 'add' | 'remove'
+	active: number
+	inactive?: number
 }
 
-function extractSteps(data: Attribute): { steps: Step[]; maxStep: number } {
-	const steps = new Map<number, StepAction[]>()
-
-	const appendStep = (stepStr: string, classes: string[], action: 'add' | 'remove') => {
-		const step = Number.parseInt(stepStr, 10)
-		if (!steps.has(step)) steps.set(step, [])
-		steps.get(step)!.push({ action, class: classes })
-		return step
-	}
+function extractSteps(data: Attribute): { steps: StepAction[]; maxStep: number } {
+	const steps: StepAction[] = []
 
 	let maxStep = asNumber(data.step) ?? 0
 
@@ -30,26 +24,32 @@ function extractSteps(data: Attribute): { steps: Step[]; maxStep: number } {
 		const classes = asString(data[key])?.split(/\s+/).filter(Boolean)
 		if (!classes || classes.length === 0) continue
 
-		let step = appendStep(match[1], classes, 'add')
-		maxStep = Math.max(maxStep, step)
+		const active = Number.parseInt(match[1], 10)
+		const inactive = match[2] ? Number.parseInt(match[2], 10) : undefined
+		steps.push({
+			class: classes,
+			active,
+			inactive
+		})
 
-		if (!match[2]) continue
-		step = appendStep(match[2], classes, 'remove')
-		maxStep = Math.max(maxStep, step)
+		maxStep = Math.max(maxStep, active, inactive ?? 0)
 	}
 
-	return { steps: [...steps.entries()], maxStep }
+	return { steps, maxStep }
 }
 
 export const stepExtension: Extension = (ctx) => {
+	// set default for overwrite global
+	ctx.currentSlide.directive ??= { step: 0 }
+	ctx.currentSlide.directive.step ??= 0
+
 	const stepData = extractSteps(ctx.attrs)
+
 	if (stepData.steps.length === 0) return
 
-	ctx.currentSlide.directive ??= {}
 	ctx.currentSlide.directive.step = Math.max(asNumber(ctx.currentSlide.directive?.step, 0), stepData.maxStep)
 
 	const stepEntries = JSON.stringify(stepData.steps)
-	ctx.attrs.svelteExpression ??= []
-	const exp = ctx.attrs.svelteExpression as string[]
-	exp.push(`{@attach stepper(page,${stepEntries})}`)
+	const stepper = `{stepperClass('${lz.compressToBase64(stepEntries)}',step)}`
+	ctx.attrs.class = [ctx.attrs.class, stepper].filter(Boolean).join(' ')
 }

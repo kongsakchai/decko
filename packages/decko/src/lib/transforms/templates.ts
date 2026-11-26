@@ -1,7 +1,7 @@
-import type { Directive } from '@deckomd/parser'
+import type { Data } from '@deckomd/parser'
 
-import { mergeStr } from '../logic/utils.js'
 import type { SlideData } from '../types.js'
+import { mergeStr } from '../utils.js'
 
 export interface PageOptions {
 	layout?: string
@@ -50,9 +50,9 @@ export function styleContent(opts: StyleOptions) {
 }
 
 interface ScriptOptions {
-	data: SlideData
+	slideData: SlideData
 	scripts: string[]
-	extra: Directive
+	data: Data
 	imports: string[]
 }
 
@@ -63,19 +63,19 @@ export function scriptContent(opts: ScriptOptions) {
 	// // svelte - auto remove when don't use
 	imports.push(
 		`import {blur,crossfade,draw,fade,fly,scale,slide as slide } from 'svelte/transition'`,
-		`import { stepper } from '@deckomd/decko/logic/stepper'`,
+		`import { stepperClass } from '@deckomd/decko/logic/stepper'`,
 		'import { initCopyCode } from "@deckomd/decko/logic/copy-code"',
 		`import { CodeStepBlock } from "@deckomd/decko/components"`,
 		...opts.imports
 	)
 
-	if (opts.extra.hasCode) {
+	if (opts.data.hasCode) {
 		runs.push('initCopyCode()')
 	}
 
 	const scripts = [
 		`<script lang="ts" module>`,
-		`export const data = ${JSON.stringify(opts.data)}`,
+		`export const data = ${JSON.stringify(opts.slideData)}`,
 		`</script>`,
 		`<script lang="ts">`,
 		...imports,

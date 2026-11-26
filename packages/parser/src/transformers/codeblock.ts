@@ -3,14 +3,14 @@ import type { Code, Parent, Root, RootContent } from 'mdast'
 import type { Transformer } from 'unified'
 import { visit } from 'unist-util-visit'
 
-import { CodeContainer, CodeContext, CodeHighlighter, CodeblockOptions, SlideContext } from '../types.js'
+import { CodeContainer, CodeContext, CodeHighlighter, CodeblockOptions, ParserContext } from '../types.js'
 
 export function codeblockTransformer(options?: CodeblockOptions): Transformer {
 	const container = options?.container ?? defaultContainer
 	const highlighter = options?.highlighter ?? defaultHighlighter
 
 	return async (tree, vfile) => {
-		const ctx = vfile.context as SlideContext
+		const ctx = vfile.context as ParserContext
 
 		const codeProcess: Promise<void>[] = []
 		visit(tree as Root, 'code', (node, index, parent) => {
@@ -32,7 +32,7 @@ async function transformCodeNode(
 	parent: Parent,
 	highlighter: CodeHighlighter,
 	container: CodeContainer,
-	slideCtx: SlideContext
+	slideCtx: ParserContext
 ) {
 	const ctx: CodeContext = {
 		lang: node.lang || 'plaintext',

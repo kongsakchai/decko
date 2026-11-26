@@ -53,10 +53,11 @@ vi.mock('pele', () => ({ render: mocks.render }))
 
 function createContext(overrides: Partial<CodeContext> = {}): CodeContext {
 	const slideCtx: CodeContext['slideCtx'] = {
-		slides: [{ breakIndex: 0, global: {} }],
+		slides: [{ breakIndex: 0 }],
 		style: [],
 		script: [],
-		extra: {}
+		data: {},
+		global: {}
 	}
 
 	return {
@@ -142,7 +143,7 @@ describe('codeHighlighter', () => {
 				themes: { light: 'github-light', dark: 'github-dark' }
 			})
 		)
-		expect(ctx.slideCtx.extra.hasCode).toBe(true)
+		expect(ctx.slideCtx.data.hasCode).toBe(true)
 	})
 
 	it('should load an unloaded language', async () => {

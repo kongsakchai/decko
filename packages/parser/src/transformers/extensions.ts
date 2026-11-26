@@ -2,9 +2,9 @@ import type { Node, Parent, Root } from 'mdast'
 import type { Transformer } from 'unified'
 import { visitParents } from 'unist-util-visit-parents'
 
-import { Attribute, Extension, ExtensionContext, ExtensionOptions, PostExtension, SlideContext } from '../types.js'
+import { Attribute, Extension, ExtensionContext, ExtensionOptions, ParserContext, PostExtension } from '../types.js'
 
-function createContext(ctx: SlideContext, root: Root, node: Node, parent: Parent[]): ExtensionContext {
+function createContext(ctx: ParserContext, root: Root, node: Node, parent: Parent[]): ExtensionContext {
 	node.data ??= { hProperties: {} }
 	node.data.hProperties ??= {}
 
@@ -23,7 +23,7 @@ export function extensionsTransform(options?: ExtensionOptions): Transformer {
 	const postExtensions: PostExtension[] = options?.postExtensions ?? []
 
 	return (tree, vfile) => {
-		const ctx = vfile.context as SlideContext
+		const ctx = vfile.context as ParserContext
 		const root = tree as Root
 		const postQueue: { apply: Extension; ctx: ExtensionContext }[] = []
 

@@ -1,8 +1,16 @@
 import type { Directive } from '@deckomd/parser'
 
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { stepExtension } from './step.js'
+
+const mocks = vi.hoisted(() => ({
+	compressToBase64: vi.fn(() => 'compressed')
+}))
+
+vi.mock('lz-string', () => ({
+	default: { compressToBase64: mocks.compressToBase64 }
+}))
 
 function createContext(attrs: Directive, directive?: Directive) {
 	const currentSlide: Directive = directive ? { directive } : {}
@@ -13,29 +21,32 @@ function createContext(attrs: Directive, directive?: Directive) {
 		currentSlide,
 		root: { type: 'root', children: [] },
 		parents: [],
-		slideCtx: { slides: [{ breakIndex: 0 }], style: [], script: [], extra: {} }
+		slideCtx: { slides: [{ breakIndex: 0 }], style: [], script: [], data: {}, global: {} }
 	} as any
 }
 
 describe('stepExtension', () => {
-	it('should do nothing when there are no step attributes', () => {
+	beforeEach(() => {
+		mocks.compressToBase64.mockClear()
+	})
+
+	it('should keep attributes unchanged when there are no step attributes', () => {
 		const ctx = createContext({ step: 2, class: 'box' })
 
 		stepExtension(ctx)
 
+		expect(ctx.attrs).toEqual({ step: 2, class: 'box' })
 		expect(ctx.attrs.svelteExpression).toBeUndefined()
-		expect(ctx.currentSlide.directive).toBeUndefined()
+		expect(ctx.currentSlide.directive).toEqual({ step: 0 })
 	})
 
-	it('should add step classes and create the attachment', () => {
+	it('should add step classes and create the class expression', () => {
 		const ctx = createContext({ 'step-1': 'active visible' })
 
 		stepExtension(ctx)
 
 		expect(ctx.currentSlide.directive).toEqual({ step: 1 })
-		expect(ctx.attrs.svelteExpression).toEqual([
-			'{@attach stepper(page,[[1,[{"action":"add","class":["active","visible"]}]]])}'
-		])
+		expect(ctx.attrs.class).toBe("{stepperClass('compressed',step)}")
 	})
 
 	it('should add and remove classes with step ranges', () => {
@@ -44,9 +55,7 @@ describe('stepExtension', () => {
 		stepExtension(ctx)
 
 		expect(ctx.currentSlide.directive).toEqual({ step: 3 })
-		expect(ctx.attrs.svelteExpression).toEqual([
-			'{@attach stepper(page,[[1,[{"action":"add","class":["active"]}]],[3,[{"action":"remove","class":["active"]}]]])}'
-		])
+		expect(ctx.attrs.class).toBe("{stepperClass('compressed',step)}")
 	})
 
 	it('should keep the highest step from attributes and directive state', () => {
@@ -57,17 +66,14 @@ describe('stepExtension', () => {
 		expect(ctx.currentSlide.directive).toEqual({ step: 7 })
 	})
 
-	it('should append to existing svelte expressions', () => {
-		const ctx = createContext({ 'step-2': 'active' })
+	it('should append the class expression to existing classes', () => {
+		const ctx = createContext({ 'step-2': 'active', class: 'box' })
 		ctx.attrs.svelteExpression = ['existing']
 
 		stepExtension(ctx)
 
-		expect(ctx.attrs.svelteExpression).toHaveLength(2)
-		expect(ctx.attrs.svelteExpression[0]).toBe('existing')
-		expect(ctx.attrs.svelteExpression[1]).toBe(
-			'{@attach stepper(page,[[2,[{"action":"add","class":["active"]}]]])}'
-		)
+		expect(ctx.attrs.class).toBe("box {stepperClass('compressed',step)}")
+		expect(ctx.attrs.svelteExpression).toEqual(['existing'])
 	})
 
 	it('should ignore invalid step attributes', () => {
@@ -82,18 +88,17 @@ describe('stepExtension', () => {
 		stepExtension(ctx)
 
 		expect(ctx.currentSlide.directive).toEqual({ step: 3 })
-		expect(ctx.attrs.svelteExpression).toEqual([
-			'{@attach stepper(page,[[3,[{"action":"add","class":["active"]}]]])}'
-		])
+		expect(ctx.attrs.class).toBe("{stepperClass('compressed',step)}")
 	})
 
-	it('should combine actions for the same step', () => {
+	it('should encode every matching step rule', () => {
 		const ctx = createContext({ 'step-1': 'a', 'step-1-1': 'b' })
 
 		stepExtension(ctx)
 
-		expect(ctx.attrs.svelteExpression).toEqual([
-			'{@attach stepper(page,[[1,[{"action":"add","class":["a"]},{"action":"add","class":["b"]},{"action":"remove","class":["b"]}]]])}'
-		])
+		expect(ctx.currentSlide.directive).toEqual({ step: 1 })
+		expect(mocks.compressToBase64).toHaveBeenCalledWith(
+			'[{"class":["a"],"active":1},{"class":["b"],"active":1,"inactive":1}]'
+		)
 	})
 })

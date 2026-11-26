@@ -1,84 +1,67 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import lz from 'lz-string'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Step } from '../transforms/step.js'
-import { stepper } from './stepper'
+import type { StepAction } from '../transforms/step.js'
+import { stepperClass } from './stepper.js'
 
-const mocks = vi.hoisted(() => ({
-	context: {
-		page: 1,
-		step: 0,
-		action: 0
-	}
-}))
-
-vi.mock('../context/index.js', () => ({
-	Action: { PREVIOUS: 2 },
-	useSlideContext: () => mocks.context
-}))
-
-const steps: Step[] = [
-	[1, [{ action: 'add', class: ['active'] }]],
-	[2, [{ action: 'remove', class: ['active'] }]]
-]
-
-function createNode() {
-	const add = vi.fn()
-	const remove = vi.fn()
-
-	return {
-		node: { classList: { add, remove } } as unknown as HTMLElement,
-		add,
-		remove
-	}
+function encode(steps: StepAction[]) {
+	return lz.compressToBase64(JSON.stringify(steps))
 }
 
-describe('stepper', () => {
-	beforeEach(() => {
-		mocks.context.page = 1
-		mocks.context.step = 0
-		mocks.context.action = 0
+describe('stepperClass', () => {
+	afterEach(() => {
+		vi.restoreAllMocks()
 	})
 
-	it('should do nothing when the page does not match', () => {
-		const { node, add, remove } = createNode()
+	it('should return an empty string before the active step', () => {
+		const encoded = encode([{ class: ['active'], active: 2 }])
 
-		stepper(2, steps)(node)
-
-		expect(add).not.toHaveBeenCalled()
-		expect(remove).not.toHaveBeenCalled()
+		expect(stepperClass(encoded, 1)).toBe('')
 	})
 
-	it('should add and remove classes when moving forward', () => {
-		const { node, add, remove } = createNode()
-		const attach = stepper(1, steps)
+	it('should return classes at and after the active step', () => {
+		const encoded = encode([{ class: ['active', 'visible'], active: 2 }])
 
-		mocks.context.step = 2
-		attach(node)
-
-		expect(add).toHaveBeenCalledWith('active')
-		expect(remove).toHaveBeenCalledWith('active')
-
-		attach(node)
-
-		expect(add).toHaveBeenCalledTimes(1)
-		expect(remove).toHaveBeenCalledTimes(1)
+		expect(stepperClass(encoded, 2)).toBe('active visible')
+		expect(stepperClass(encoded, 10)).toBe('active visible')
 	})
 
-	it('should restore classes when moving backward', () => {
-		const { node, add, remove } = createNode()
-		const attach = stepper(1, steps)
+	it('should remove classes at the inactive step', () => {
+		const encoded = encode([{ class: ['active'], active: 1, inactive: 3 }])
 
-		mocks.context.step = 2
-		attach(node)
+		expect(stepperClass(encoded, 2)).toBe('active')
+		expect(stepperClass(encoded, 3)).toBe('')
+	})
 
-		add.mockClear()
-		remove.mockClear()
+	it('should treat inactive: 0 as inactive', () => {
+		const encoded = encode([{ class: ['active'], active: 0, inactive: 0 }])
 
-		mocks.context.step = 0
-		mocks.context.action = 2
-		attach(node)
+		expect(stepperClass(encoded, 0)).toBe('')
+	})
 
-		expect(add).toHaveBeenCalledWith('active')
-		expect(remove).toHaveBeenCalledWith('active')
+	it('should combine classes from all matching rules', () => {
+		const encoded = encode([
+			{ class: ['active'], active: 1, inactive: 3 },
+			{ class: ['visible'], active: 2 }
+		])
+
+		expect(stepperClass(encoded, 2)).toBe('active visible')
+	})
+
+	it('should return an empty string when there are no steps', () => {
+		expect(stepperClass(encode([]), 1)).toBe('')
+	})
+
+	it('should return an empty string when the steps cannot be decoded', () => {
+		expect(stepperClass('not-valid-base64', 1)).toBe('')
+	})
+
+	it('should cache decoded steps', () => {
+		const encoded = encode([{ class: ['cached'], active: 0 }])
+		const decode = vi.spyOn(lz, 'decompressFromBase64')
+
+		expect(stepperClass(encoded, 0)).toBe('cached')
+		expect(stepperClass(encoded, 0)).toBe('cached')
+		expect(decode).toHaveBeenCalledTimes(1)
 	})
 })

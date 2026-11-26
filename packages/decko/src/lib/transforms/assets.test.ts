@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest'
 
 import { assetsLinkExtension, getAssetImports } from './assets.js'
 
-function createContext(node: any, extra: Directive = {}) {
+function createContext(node: any, data: Directive = {}) {
 	const slideCtx = {
 		slides: [{ breakIndex: 0 }],
 		style: [],
 		script: [],
-		extra
+		data
 	}
 
 	return {
@@ -24,28 +24,28 @@ function createContext(node: any, extra: Directive = {}) {
 
 describe('assetsLinkExtension', () => {
 	it('should resolve image assets', () => {
-		const extra: Directive = {}
-		const ctx = createContext({ type: 'image', url: 'image.png' }, extra)
+		const data: Directive = {}
+		const ctx = createContext({ type: 'image', url: 'image.png' }, data)
 
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.url).toBe('{__assets0}')
-		expect(extra.assets).toEqual({ 'image.png': '__assets0' })
-		expect(extra.assetCounter).toBe(1)
+		expect(data.assets).toEqual({ 'image.png': '__assets0' })
+		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should reuse existing assets', () => {
-		const extra: Directive = { assets: { 'image.png': '__assets0' }, assetCounter: 1 }
-		const ctx = createContext({ type: 'link', url: 'image.png' }, extra)
+		const data: Directive = { assets: { 'image.png': '__assets0' }, assetCounter: 1 }
+		const ctx = createContext({ type: 'link', url: 'image.png' }, data)
 
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.url).toBe('{__assets0}')
-		expect(extra.assetCounter).toBe(1)
+		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should keep external, empty and markdown urls', () => {
-		const extra: Directive = {}
+		const data: Directive = {}
 		const urls = [
 			'',
 			'https://example.com/a.png',
@@ -56,53 +56,53 @@ describe('assetsLinkExtension', () => {
 		]
 
 		for (const url of urls) {
-			const ctx = createContext({ type: 'link', url }, extra)
+			const ctx = createContext({ type: 'link', url }, data)
 			assetsLinkExtension(ctx)
 			expect(ctx.node.url).toBe(url)
 		}
 
-		expect(extra.assetCounter).toBe(0)
-		expect(extra.assets).toEqual({})
+		expect(data.assetCounter).toBe(0)
+		expect(data.assets).toEqual({})
 	})
 
 	it('should resolve assets in html src attributes', () => {
-		const extra: Directive = {}
-		const ctx = createContext({ type: 'html', value: '<img src="image.png" alt="image" />' }, extra)
+		const data: Directive = {}
+		const ctx = createContext({ type: 'html', value: '<img src="image.png" alt="image" />' }, data)
 
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.value).toBe('<img src="{__assets0}" alt="image" />')
-		expect(extra.assetCounter).toBe(1)
+		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should resolve assets in html href attributes', () => {
-		const extra: Directive = {}
-		const ctx = createContext({ type: 'html', value: '<a href="file.pdf">file</a>' }, extra)
+		const data: Directive = {}
+		const ctx = createContext({ type: 'html', value: '<a href="file.pdf">file</a>' }, data)
 
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.value).toBe('<a href="{__assets0}">file</a>')
-		expect(extra.assetCounter).toBe(1)
+		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should ignore unrelated html nodes', () => {
-		const extra: Directive = {}
-		const ctx = createContext({ type: 'html', value: '<div>content</div>' }, extra)
+		const data: Directive = {}
+		const ctx = createContext({ type: 'html', value: '<div>content</div>' }, data)
 
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.value).toBe('<div>content</div>')
-		expect(extra.assets).toEqual({})
+		expect(data.assets).toEqual({})
 	})
 
 	it('should ignore unsupported nodes', () => {
-		const extra: Directive = {}
-		const ctx = createContext({ type: 'paragraph', children: [] }, extra)
+		const data: Directive = {}
+		const ctx = createContext({ type: 'paragraph', children: [] }, data)
 
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node).toEqual({ type: 'paragraph', children: [] })
-		expect(extra.assets).toEqual({})
+		expect(data.assets).toEqual({})
 	})
 })
 

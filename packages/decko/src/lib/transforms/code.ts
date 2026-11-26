@@ -15,7 +15,7 @@ import { render } from 'pele'
 import { type SpecialLanguage, createHighlighter } from 'shiki'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
-import { asString } from '../logic/utils.js'
+import { asString } from '../utils.js'
 
 export const CODE_SPLIT_REGEX = /^>>>>>$/gm
 
@@ -93,7 +93,7 @@ export const codeHighlighter: CodeHighlighter = async (ctx) => {
 		ctx.lang = 'plaintext'
 	}
 
-	ctx.slideCtx.extra.hasCode = true
+	ctx.slideCtx.data.hasCode = true
 	if (ctx.attrs.step == null) {
 		return highlighter.codeToHast(ctx.code, {
 			lang: ctx.lang,
@@ -129,7 +129,12 @@ export const codeHighlighter: CodeHighlighter = async (ctx) => {
 	return {
 		type: 'element',
 		tagName: 'CodeStepBlock',
-		properties: { code: lz.compressToBase64(codeTokenInfo), start: start, step: '{step}', scale: '{slideScale}' },
+		properties: {
+			code: lz.compressToBase64(codeTokenInfo),
+			start: start,
+			step: '{step}',
+			globalScale: '{slideScale}'
+		},
 		children: []
 	}
 }

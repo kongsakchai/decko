@@ -5,9 +5,9 @@ import markdown from 'remark-parse'
 import { unified } from 'unified'
 import { describe, expect, it } from 'vitest'
 
-import { attributeFromMarkdown } from '../../src/extensions/attribute'
-import { attributeBlock, attributeBlockFromMarkdown } from '../../src/extensions/attribute-block'
-import { addFromMarkdownExtensions, addMicromarkExtensions } from '../../src/extensions/index'
+import { attributeBlock, attributeBlockFromMarkdown } from '../../src/extensions/attribute-block.js'
+import { attributeFromMarkdown } from '../../src/extensions/attribute.js'
+import { addFromMarkdownExtensions, addMicromarkExtensions } from '../../src/extensions/index.js'
 
 const parser = unified()
 	.use(markdown)
@@ -22,8 +22,8 @@ describe('attribute block extension', async () => {
 			disable: true,
 			title: 'decko',
 			data: true,
-			class: ['class-1', 'class-2'],
-			id: ['id-1', 'id-2'],
+			class: 'class-1 class-2',
+			id: 'id-1',
 			onclick: '{onclick}',
 			svelteExpression: ['{...props}']
 		}
@@ -89,7 +89,7 @@ describe('attribute block extension', async () => {
 	it('should return attribute with multiple line', async () => {
 		const expected = {
 			title: 'decko\ndecko',
-			class: ['class-1', 'class-2']
+			class: 'class-1 class-2'
 		}
 
 		const node = parser.parse('attr @{ title="decko\ndecko"\n.class-1\n.class-2 }')

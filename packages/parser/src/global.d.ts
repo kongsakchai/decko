@@ -2,7 +2,7 @@ import 'mdast'
 import 'mdast-util-from-markdown'
 import 'micromark-util-types'
 
-import { Attribute, SlideContext } from './types'
+import { Attribute, ParserContext } from './types.js'
 
 declare module 'micromark-util-types' {
 	interface TokenTypeMap {
@@ -107,6 +107,6 @@ declare module 'mdast-util-from-markdown' {
 
 declare module 'vfile' {
 	interface VFile {
-		context: SlideContext
+		context: ParserContext
 	}
 }

@@ -2,13 +2,13 @@ import type { Root } from 'mdast'
 import type { Transformer } from 'unified'
 import { visit } from 'unist-util-visit'
 
-import { SlideContext } from '../types.js'
+import { ParserContext } from '../types.js'
 
 export const PAGE_BREAK_KEY = '\n---page-break---\n'
 
 export function pageBreakTransformer(): Transformer {
 	return (tree, vfile) => {
-		const ctx = vfile.context as SlideContext
+		const ctx = vfile.context as ParserContext
 
 		visit(tree as Root, (node, index, parent) => {
 			if (typeof index !== 'number' || !parent) return
