@@ -21,9 +21,9 @@ export function pageContent(content: string, page: number, opts: PageOptions = {
 	const pages = [
 		`{#if page === ${page} || showAll}`,
 		`<section class='${className}' class:show-all={showAll} ${style} data-page='${page}'  layout='${layout}' transition:fade={{duration:100}}>`,
+		opts.split ? `<div class="split" style="${opts.split}">${content}</div>` : content,
 		opts.background ? `<div class='slide-background' style='${opts.background}'></div>` : '',
 		opts.pageNumber ? `<div class="slide-page-number">${opts.pageNumber}</div>` : '',
-		opts.split ? `<div class="split" style="${opts.split}">${content}</div>` : content,
 		`</section>`,
 		`{/if}`
 	]

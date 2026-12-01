@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { pageContent, scriptContent, styleContent } from './templates.js'
+import { pageContent, scriptContent, styleContent } from './contents.js'
 
 describe('pageContent', () => {
 	it('should create default page content', () => {

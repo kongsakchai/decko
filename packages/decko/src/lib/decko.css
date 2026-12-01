@@ -146,6 +146,10 @@
 		font-weight: 700;
 		line-height: 1.25;
 		margin: 24px 0 16px 0;
+
+		&:first-child {
+			margin-top: 0px;
+		}
 	}
 
 	h1 {
@@ -176,6 +180,10 @@
 
 	p {
 		margin: 16px 0;
+
+		&:first-child {
+			margin-top: 0px;
+		}
 	}
 
 	strong {
@@ -206,6 +214,10 @@
 	ol {
 		padding-left: 20px;
 		margin: 16px 0;
+
+		&:first-child {
+			margin-top: 0px;
+		}
 	}
 
 	ol {
@@ -227,6 +239,10 @@
 		@apply text-muted-foreground border-l-muted-foreground border-l-2 pl-4;
 		padding-left: 16px;
 		margin: 16px 0;
+
+		&:first-child {
+			margin-top: 0px;
+		}
 	}
 
 	blockquote > p {
@@ -241,6 +257,10 @@
 		border-collapse: collapse;
 		overflow-y: auto;
 		margin: 16px 0;
+
+		&:first-child {
+			margin-top: 0px;
+		}
 	}
 
 	th,
@@ -409,6 +429,10 @@
 		@apply bg-code-background rounded-md;
 		position: relative;
 		margin: 16px 0;
+
+		&:first-child {
+			margin-top: 0px;
+		}
 	}
 
 	[class*='language-'] pre {
