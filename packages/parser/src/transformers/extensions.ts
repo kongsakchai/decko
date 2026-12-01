@@ -12,8 +12,8 @@ function createContext(ctx: ParserContext, root: Root, node: Node, parent: Paren
 		root,
 		node,
 		parents: parent,
-		attrs: node.data.hProperties as Attribute,
-		slideCtx: ctx,
+		nodeAttrs: node.data.hProperties as Attribute,
+		parser: ctx,
 		currentSlide: ctx.slides[node.indexGroup ?? 0]
 	}
 }

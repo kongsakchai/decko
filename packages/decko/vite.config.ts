@@ -47,10 +47,10 @@ export default defineConfig({
 			reporter: ['text', 'text-summary', 'html'],
 			thresholds: {
 				perFile: true,
-				lines: 80,
-				functions: 80,
-				branches: 80,
-				statements: 80
+				lines: 100,
+				functions: 100,
+				branches: 100,
+				statements: 100
 			}
 		},
 		projects: [

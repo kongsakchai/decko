@@ -5,9 +5,9 @@ import { asString } from '../utils.js'
 export const hoistExtension: PostExtension = {
 	when: (ctx) => {
 		return (
-			ctx.attrs.bg != null ||
-			!!asString(ctx.attrs.class)?.includes('absolute') ||
-			!!asString(ctx.attrs.style)?.includes('absolute')
+			ctx.nodeAttrs.bg != null ||
+			!!asString(ctx.nodeAttrs.class)?.includes('absolute') ||
+			!!asString(ctx.nodeAttrs.style)?.includes('absolute')
 		)
 	},
 	extension: (ctx) => {

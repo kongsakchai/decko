@@ -27,7 +27,7 @@ function resolveURL(assets: Record<string, string>, url: string): string {
 }
 
 export const assetsLinkExtension: Extension = (ctx) => {
-	const data = ctx.slideCtx.data
+	const data = ctx.parser.data
 	const assets = (data.assets ?? {}) as Record<string, string>
 
 	switch (ctx.node.type) {
@@ -60,7 +60,7 @@ export const assetsLinkExtension: Extension = (ctx) => {
 		default:
 			break
 	}
-	ctx.slideCtx.data.assets = assets
+	ctx.parser.data.assets = assets
 }
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/

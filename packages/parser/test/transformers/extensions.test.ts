@@ -6,10 +6,9 @@ import { Extension, ExtensionContext, ParserContext, PostExtension } from '../..
 
 function createContext(): ParserContext {
 	return {
-		slides: [{ breakIndex: 0 }],
+		slides: [{ startAt: 0 }],
 		style: [],
 		script: [],
-		global: {},
 		data: {}
 	}
 }
@@ -45,7 +44,7 @@ describe('extensions transform', () => {
 		expect(calls[0].node.type).toBe('heading')
 		expect(calls[1].node.type).toBe('text')
 		expect(calls[1].currentSlide).toBe(context.slides[0])
-		expect(calls[1].attrs).toBe((calls[1].node as any).data.hProperties)
+		expect(calls[1].nodeAttrs).toBe((calls[1].node as any).data.hProperties)
 		expect(calls[0].node.data).toEqual({ hProperties: {} })
 		expect(calls[1].node.data).toEqual({ hProperties: {} })
 
@@ -58,10 +57,10 @@ describe('extensions transform', () => {
 			type: 'root',
 			children: [{ type: 'text', value: 'hi', data: { hProperties: { class: 'existing' } } }]
 		}
-		const attrs: ExtensionContext['attrs'][] = []
+		const attrs: ExtensionContext['nodeAttrs'][] = []
 
 		const transform = extensionsTransform({
-			extensions: [(ctx) => attrs.push(ctx.attrs)]
+			extensions: [(ctx) => attrs.push(ctx.nodeAttrs)]
 		})
 		await transform(node, new VFile({ context }), () => {})
 

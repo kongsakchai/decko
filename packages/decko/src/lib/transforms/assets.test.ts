@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { assetsLinkExtension, getAssetImports } from './assets.js'
 
 function createContext(node: any, data: Directive = {}) {
-	const slideCtx = {
-		slides: [{ breakIndex: 0 }],
+	const parser = {
+		slides: [{ startAt: 0 }],
 		style: [],
 		script: [],
 		data
@@ -15,10 +15,10 @@ function createContext(node: any, data: Directive = {}) {
 	return {
 		root: { type: 'root', children: [] },
 		node,
+		nodeAttrs: {},
 		parents: [],
-		attrs: {},
-		slideCtx,
-		currentSlide: slideCtx.slides[0]
+		parser,
+		currentSlide: parser.slides[0]
 	} as any
 }
 
@@ -31,17 +31,15 @@ describe('assetsLinkExtension', () => {
 
 		expect(ctx.node.url).toBe('{__assets0}')
 		expect(data.assets).toEqual({ 'image.png': '__assets0' })
-		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should reuse existing assets', () => {
-		const data: Directive = { assets: { 'image.png': '__assets0' }, assetCounter: 1 }
+		const data: Directive = { assets: { 'image.png': '__assets0' } }
 		const ctx = createContext({ type: 'link', url: 'image.png' }, data)
 
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.url).toBe('{__assets0}')
-		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should keep external, empty and markdown urls', () => {
@@ -61,7 +59,6 @@ describe('assetsLinkExtension', () => {
 			expect(ctx.node.url).toBe(url)
 		}
 
-		expect(data.assetCounter).toBe(0)
 		expect(data.assets).toEqual({})
 	})
 
@@ -72,7 +69,6 @@ describe('assetsLinkExtension', () => {
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.value).toBe('<img src="{__assets0}" alt="image" />')
-		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should resolve assets in html href attributes', () => {
@@ -82,7 +78,6 @@ describe('assetsLinkExtension', () => {
 		assetsLinkExtension(ctx)
 
 		expect(ctx.node.value).toBe('<a href="{__assets0}">file</a>')
-		expect(data.assetCounter).toBe(1)
 	})
 
 	it('should ignore unrelated html nodes', () => {

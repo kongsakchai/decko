@@ -7,11 +7,11 @@ import { hoistExtension } from './tree.js'
 function createContext(node: any, attrs: Directive = {}, parents: any[] = []) {
 	return {
 		node,
-		attrs,
+		nodeAttrs: attrs,
 		parents,
 		root: { type: 'root', children: parents[0]?.children ?? [] },
-		slideCtx: { slides: [{ breakIndex: 0 }], style: [], script: [], extra: {} },
-		currentSlide: { breakIndex: 0 }
+		parser: { slides: [{ startAt: 0 }], style: [], script: [], data: {} },
+		currentSlide: { startAt: 0 }
 	} as any
 }
 

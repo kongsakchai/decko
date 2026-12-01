@@ -69,7 +69,8 @@ export function alertTransformer(options?: AlertOptions): Transformer {
 						type: 'text',
 						value: match[2] ?? alert.title
 					}
-				]
+				],
+				indexGroup: node.indexGroup
 			})
 
 			return SKIP

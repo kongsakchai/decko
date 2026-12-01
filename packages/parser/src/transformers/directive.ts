@@ -24,7 +24,7 @@ export function directiveTransformer(): Transformer {
 			if (!directive || Object.keys(directive).length === 0) return
 
 			if (match[1]) {
-				ctx.global = { ...ctx.global, ...directive }
+				page.global = { ...page.global, ...directive }
 			} else {
 				page.directive = { ...page.directive, ...directive }
 			}

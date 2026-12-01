@@ -6,7 +6,7 @@ import { ParserContext } from '../../src/types.js'
 
 function createContext(): ParserContext {
 	return {
-		slides: [{ breakIndex: 0 }],
+		slides: [{ startAt: 0 }],
 		style: [],
 		script: [],
 		global: {},

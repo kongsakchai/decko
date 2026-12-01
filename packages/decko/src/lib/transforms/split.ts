@@ -35,11 +35,11 @@ export function toSplitStyles(directive: Directive): string | undefined {
 }
 
 export const splitContainerExtension: Extension = (ctx) => {
-	if (ctx.node.type !== 'container' || !ctx.attrs.split) return
+	if (ctx.node.type !== 'container' || !ctx.nodeAttrs.split) return
 
-	const split = toSplitStyles(ctx.attrs)
+	const split = toSplitStyles(ctx.nodeAttrs)
 	if (!split) return
 
-	ctx.attrs.style = mergeStr('; ', split, ctx.attrs.style)
-	delete ctx.attrs.split
+	ctx.nodeAttrs.style = mergeStr('; ', split, ctx.nodeAttrs.style)
+	delete ctx.nodeAttrs.split
 }

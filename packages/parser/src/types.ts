@@ -14,8 +14,9 @@ interface SlideBase {
 	directive?: Directive
 }
 
-export interface SlideIndex extends SlideBase {
-	breakIndex: number
+export interface ParsedSlide extends SlideBase {
+	startAt: number
+	global?: Directive
 }
 
 export interface Header {
@@ -25,11 +26,10 @@ export interface Header {
 }
 
 export interface ParserContext {
-	slides: SlideIndex[]
+	slides: ParsedSlide[]
 	style: string[]
 	script: string[]
 	data: Data
-	global: Directive
 }
 
 export interface SlideInfo extends SlideBase {
@@ -50,9 +50,9 @@ export interface CodeContext {
 	lang: string
 	code: string
 	meta: string
-	attrs: Attribute
-	slideCtx: ParserContext
-	slide: SlideBase
+	nodeAttrs: Attribute
+	parser: ParserContext
+	slide: ParsedSlide
 }
 
 export type CodeHighlighter = (ctx: CodeContext) => Promise<HastRoot | HastRootContent | Raw>
@@ -67,11 +67,11 @@ export interface CodeblockOptions {
 export interface ExtensionContext {
 	root: Root
 	node: Node
+	nodeAttrs: Attribute
 	parents: Parent[]
 
-	attrs: Attribute
-	slideCtx: ParserContext
-	currentSlide: SlideBase
+	parser: ParserContext
+	currentSlide: ParsedSlide
 }
 
 export type Extension = (ctx: ExtensionContext) => void

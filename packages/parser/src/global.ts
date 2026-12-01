@@ -85,9 +85,6 @@ declare module 'mdast' {
 				hProperties: Attribute
 			}
 		}
-		image: Node & {
-			processed: boolean
-		}
 	}
 
 	interface ImageData {

@@ -7,7 +7,7 @@ import { ParserContext } from '../../src/types.js'
 describe('script transformer', () => {
 	it('should extract script, style', async () => {
 		const context: ParserContext = {
-			slides: [{ breakIndex: 0 }],
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
 			global: {},
@@ -49,7 +49,7 @@ describe('script transformer', () => {
 
 	it('should have no script when no parent', async () => {
 		const context: ParserContext = {
-			slides: [{ breakIndex: 0 }],
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
 			global: {},

@@ -7,7 +7,7 @@ import { ParserContext } from '../../src/types.js'
 describe('page break transformer', () => {
 	it('should split slides by thematic break', async () => {
 		const context: ParserContext = {
-			slides: [{ breakIndex: 0 }],
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
 			global: {},
@@ -29,10 +29,10 @@ describe('page break transformer', () => {
 		await transform(node, vfile, () => {})
 
 		expect(context.slides).toHaveLength(2)
-		expect(context.slides[1]).toEqual({ breakIndex: 1 })
+		expect(context.slides[1]).toEqual({ startAt: 1 })
 
 		expect(node.children).toHaveLength(4)
-		expect(node.children[1]).toEqual({ type: 'text', value: PAGE_BREAK_KEY })
+		expect(node.children[1]).toEqual({ type: 'text', value: PAGE_BREAK_KEY, indexGroup: 1 })
 
 		expect(node.children[0]).toMatchObject({ indexGroup: 0 })
 		expect(node.children[2]).toMatchObject({ indexGroup: 1 })
@@ -42,10 +42,9 @@ describe('page break transformer', () => {
 
 	it('should not create slide when tree has no thematic break', async () => {
 		const context: ParserContext = {
-			slides: [{ breakIndex: 0 }],
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
-			global: {},
 			data: {}
 		}
 		const node = {

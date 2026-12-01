@@ -28,6 +28,7 @@ describe('initCopyCode', () => {
 	it('should register copyCode on window', () => {
 		const window = {} as Window & typeof globalThis
 		vi.stubGlobal('window', window)
+		vi.stubGlobal('document', {})
 
 		initCopyCode()
 
@@ -43,6 +44,7 @@ describe('initCopyCode', () => {
 
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
+		vi.stubGlobal('document', {})
 		initCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)
@@ -62,6 +64,7 @@ describe('initCopyCode', () => {
 
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
+		vi.stubGlobal('document', {})
 		initCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)
@@ -76,6 +79,7 @@ describe('initCopyCode', () => {
 
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
+		vi.stubGlobal('document', {})
 		initCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)
@@ -90,6 +94,7 @@ describe('initCopyCode', () => {
 
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
+		vi.stubGlobal('document', {})
 		initCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)

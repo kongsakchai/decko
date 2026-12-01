@@ -14,11 +14,12 @@ export function pageBreakTransformer(): Transformer {
 			if (typeof index !== 'number' || !parent) return
 
 			if (node.type === 'thematicBreak' && parent === tree) {
-				ctx.slides.push({ breakIndex: index })
+				ctx.slides.push({ startAt: index })
 
 				parent.children.splice(index, 1, {
 					type: 'text',
-					value: PAGE_BREAK_KEY
+					value: PAGE_BREAK_KEY,
+					indexGroup: ctx.slides.length - 1
 				})
 			} else {
 				node.indexGroup = ctx.slides.length - 1

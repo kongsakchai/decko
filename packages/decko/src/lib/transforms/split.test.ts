@@ -7,11 +7,11 @@ import { splitContainerExtension, toSplitStyles } from './split.js'
 function createContext(node: any, attrs: Directive = {}) {
 	return {
 		node,
-		attrs,
+		nodeAttrs: attrs,
 		root: { type: 'root', children: [] },
 		parents: [],
-		slideCtx: { slides: [{ breakIndex: 0 }], style: [], script: [], extra: {} },
-		currentSlide: { breakIndex: 0 }
+		parser: { slides: [{ startAt: 0 }], style: [], script: [], data: {} },
+		currentSlide: { startAt: 0 }
 	} as any
 }
 
@@ -51,8 +51,8 @@ describe('splitContainerExtension', () => {
 
 		splitContainerExtension(ctx)
 
-		expect(ctx.attrs.style).toBe('color:red; --split-col: repeat(2,1fr); gap: 8px; color:red')
-		expect(ctx.attrs).not.toHaveProperty('split')
+		expect(ctx.nodeAttrs.style).toBe('color:red; --split-col: repeat(2,1fr); gap: 8px; color:red')
+		expect(ctx.nodeAttrs).not.toHaveProperty('split')
 	})
 
 	it('should ignore non-container nodes', () => {
@@ -60,7 +60,7 @@ describe('splitContainerExtension', () => {
 
 		splitContainerExtension(ctx)
 
-		expect(ctx.attrs).toEqual({ split: 2 })
+		expect(ctx.nodeAttrs).toEqual({ split: 2 })
 	})
 
 	it('should ignore containers without split', () => {
@@ -68,7 +68,7 @@ describe('splitContainerExtension', () => {
 
 		splitContainerExtension(ctx)
 
-		expect(ctx.attrs).toEqual({})
+		expect(ctx.nodeAttrs).toEqual({})
 	})
 
 	it('should ignore empty split values', () => {
@@ -76,6 +76,6 @@ describe('splitContainerExtension', () => {
 
 		splitContainerExtension(ctx)
 
-		expect(ctx.attrs).toEqual({ split: ' ' })
+		expect(ctx.nodeAttrs).toEqual({ split: ' ' })
 	})
 })

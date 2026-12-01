@@ -6,10 +6,9 @@ import { CodeContainer, CodeContext, CodeHighlighter, ParserContext } from '../.
 
 function createContext(): ParserContext {
 	return {
-		slides: [{ breakIndex: 0 }, { breakIndex: 1 }],
+		slides: [{ startAt: 0 }, { startAt: 1 }],
 		style: [],
 		script: [],
-		global: {},
 		data: {}
 	}
 }
@@ -60,7 +59,7 @@ describe('codeblock transformer', () => {
 
 		const container: CodeContainer = async (ctx: CodeContext) => ({
 			type: 'container',
-			data: { hName: 'pre', hProperties: ctx.attrs },
+			data: { hName: 'pre', hProperties: ctx.nodeAttrs },
 			children: []
 		})
 		const highlighter: CodeHighlighter = async (ctx: CodeContext) => ({
@@ -107,6 +106,22 @@ describe('codeblock transformer', () => {
 		await transform(node, new VFile({ context }), () => {})
 
 		expect(node).toEqual({ type: 'code', value: 'const a = 1' })
+	})
+
+	it('should escape braces in inline code', async () => {
+		const context = createContext()
+		const node: any = {
+			type: 'root',
+			children: [{ type: 'inlineCode', value: '{{ .chezmoi.hostname }}' }]
+		}
+
+		const transform = codeblockTransformer()
+		await transform(node, new VFile({ context }), () => {})
+
+		expect(node.children[0]).toEqual({
+			type: 'inlineCode',
+			value: "{'{'}{'{'} .chezmoi.hostname {'}'}{'}'}"
+		})
 	})
 })
 

@@ -56,6 +56,26 @@ describe('stepperClass', () => {
 		expect(stepperClass('not-valid-base64', 1)).toBe('')
 	})
 
+	it('should return an empty string when decompression yields nothing', () => {
+		const decode = vi.spyOn(lz, 'decompressFromBase64').mockReturnValue(undefined)
+
+		expect(stepperClass('anything', 0)).toBe('')
+
+		expect(decode).toHaveBeenCalledWith('anything')
+	})
+
+	it('should return an empty string when the decoded value is not an array', () => {
+		const encoded = lz.compressToBase64(JSON.stringify({ class: ['oops'], active: 1 }))
+
+		expect(stepperClass(encoded, 1)).toBe('')
+	})
+
+	it('should return an empty string when the decoded value is invalid json', () => {
+		const encoded = lz.compressToBase64('not-json-at-all')
+
+		expect(stepperClass(encoded, 1)).toBe('')
+	})
+
 	it('should cache decoded steps', () => {
 		const encoded = encode([{ class: ['cached'], active: 0 }])
 		const decode = vi.spyOn(lz, 'decompressFromBase64')

@@ -8,11 +8,10 @@ import { ParserContext } from '../../src/types.js'
 describe('directive transformer', () => {
 	it('should merge directive into slide', async () => {
 		const context: ParserContext = {
-			slides: [{ breakIndex: 0, directive: { b: 1 } }],
+			slides: [{ startAt: 0, directive: { b: 1 } }],
 			style: [],
 			script: [],
-			data: {},
-			global: {}
+			data: {}
 		}
 		const node = {
 			type: 'root',
@@ -40,7 +39,7 @@ describe('directive transformer', () => {
 		warn.mockRestore()
 
 		expect(context.slides[0].directive).toEqual({ b: 1, title: 'Hello' })
-		expect(context.global).toEqual({ theme: 'dark' })
+		expect(context.slides[0].global).toEqual({ theme: 'dark' })
 
 		expect(node.children).toHaveLength(5)
 		expect(node.children[0]).toEqual({ type: 'html', value: '<!--\n-->' })

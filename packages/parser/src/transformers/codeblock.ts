@@ -1,5 +1,5 @@
 import type { ElementContent } from 'hast'
-import type { Code, Parent, Root, RootContent } from 'mdast'
+import type { Code, InlineCode, Parent, Root, RootContent } from 'mdast'
 import type { Transformer } from 'unified'
 import { visit } from 'unist-util-visit'
 
@@ -11,6 +11,11 @@ export function codeblockTransformer(options?: CodeblockOptions): Transformer {
 
 	return async (tree, vfile) => {
 		const ctx = vfile.context as ParserContext
+
+		// escape braces so Svelte doesn't treat `{{ }}` in fenced code as expressions
+		visit(tree as Root, 'inlineCode', (node: InlineCode) => {
+			node.value = escapeSpecialCharacters(node.value)
+		})
 
 		const codeProcess: Promise<void>[] = []
 		visit(tree as Root, 'code', (node, index, parent) => {
@@ -32,19 +37,20 @@ async function transformCodeNode(
 	parent: Parent,
 	highlighter: CodeHighlighter,
 	container: CodeContainer,
-	slideCtx: ParserContext
+	parser: ParserContext
 ) {
 	const ctx: CodeContext = {
 		lang: node.lang || 'plaintext',
 		code: node.value,
 		meta: node.meta ?? '',
-		attrs: extractAttributes(node.meta),
-		slideCtx,
-		slide: slideCtx.slides[node.indexGroup ?? 0]
+		nodeAttrs: extractAttributes(node.meta),
+		parser: parser,
+		slide: parser.slides[node.indexGroup ?? 0]
 	}
-	ctx.attrs.class = `language-${ctx.lang} ${ctx.attrs.class ?? ''}`.trim()
+	ctx.nodeAttrs.class = `language-${ctx.lang} ${ctx.nodeAttrs.class ?? ''}`.trim()
 
 	const containerEl = await container(ctx)
+	containerEl.indexGroup = node.indexGroup
 	parent.children.splice(index, 1, containerEl as RootContent)
 
 	const html = await highlighter(ctx)
@@ -60,7 +66,7 @@ async function defaultContainer(ctx: CodeContext): Promise<Parent> {
 		type: 'container',
 		data: {
 			hName: 'div',
-			hProperties: ctx.attrs,
+			hProperties: ctx.nodeAttrs,
 			hChildren: [{ type: 'raw', value: `<span class="lang">${ctx.lang}</span>` }]
 		},
 		children: []

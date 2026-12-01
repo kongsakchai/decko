@@ -14,7 +14,8 @@ export function attributeBlockTransformer(): Transformer {
 			if (index !== parent.children.length - 1) {
 				parent.children[index] = {
 					type: 'text',
-					value: escapeSvelte(node.value)
+					value: escapeSvelte(node.value),
+					indexGroup: node.indexGroup
 				}
 				return index
 			}

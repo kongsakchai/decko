@@ -44,13 +44,13 @@ const highlighter = await createHighlighter({
 
 export const codeContainer: CodeContainer = async (ctx) => {
 	if (ctx.lang === 'mermaid') {
-		ctx.attrs.class = asString(ctx.attrs.class, '').replace('language-mermaid', '')
+		ctx.nodeAttrs.class = asString(ctx.nodeAttrs.class, '').replace('language-mermaid', '')
 
 		return {
 			type: 'container',
 			data: {
 				hName: 'div',
-				hProperties: ctx.attrs,
+				hProperties: ctx.nodeAttrs,
 				hChildren: []
 			},
 			children: []
@@ -61,7 +61,7 @@ export const codeContainer: CodeContainer = async (ctx) => {
 		type: 'container',
 		data: {
 			hName: 'div',
-			hProperties: ctx.attrs,
+			hProperties: ctx.nodeAttrs,
 			hChildren: [
 				{
 					type: 'raw',
@@ -93,8 +93,8 @@ export const codeHighlighter: CodeHighlighter = async (ctx) => {
 		ctx.lang = 'plaintext'
 	}
 
-	ctx.slideCtx.data.hasCode = true
-	if (ctx.attrs.step == null) {
+	ctx.parser.data.hasCode = true
+	if (ctx.nodeAttrs.codeStep == null) {
 		return highlighter.codeToHast(ctx.code, {
 			lang: ctx.lang,
 			meta: {
@@ -122,7 +122,7 @@ export const codeHighlighter: CodeHighlighter = async (ctx) => {
 	const codeSteps = ctx.code.split(CODE_SPLIT_REGEX)
 	const codeTokenInfo = JSON.stringify(codeSteps.map((code) => magicMove.commit(code.trim()).current))
 
-	const start = Number.parseInt(asString(ctx.attrs.at, '0'), 10) || 0
+	const start = Number.parseInt(asString(ctx.nodeAttrs.at, '0'), 10) || 0
 	ctx.slide.directive ??= {}
 	ctx.slide.directive.step = start + codeSteps.length - 1
 

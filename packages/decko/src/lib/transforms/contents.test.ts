@@ -52,9 +52,9 @@ describe('styleContent', () => {
 describe('scriptContent', () => {
 	it('should create script content with imports and scripts', () => {
 		const content = scriptContent({
-			data: { title: 'Test', pages: [] },
+			slideData: { title: 'Test', pages: [] },
 			scripts: ['const value = 1'],
-			extra: {},
+			data: {},
 			imports: ["import 'custom.css'"]
 		})
 
@@ -66,9 +66,9 @@ describe('scriptContent', () => {
 
 	it('should initialize copy code when the code feature is used', () => {
 		const content = scriptContent({
-			data: { title: 'Test', pages: [] },
+			slideData: { title: 'Test', pages: [] },
 			scripts: [],
-			extra: { hasCode: true },
+			data: { hasCode: true },
 			imports: []
 		})
 

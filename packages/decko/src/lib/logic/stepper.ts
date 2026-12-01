@@ -1,4 +1,5 @@
 import type { StepAction } from '@/transforms/step.js'
+import { uniqueArray } from '@/utils'
 
 import lz from 'lz-string'
 
@@ -31,5 +32,5 @@ export function stepperClass(encodedSteps: string, curStep: number) {
 		return s.class
 	})
 
-	return result.join(' ')
+	return uniqueArray(result).join(' ')
 }

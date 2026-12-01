@@ -39,27 +39,27 @@ export function createSlideParser(options?: Options) {
 
 	async function parse(markdown: string, data?: Directive): Promise<SlideResult> {
 		const context: ParserContext = {
-			slides: [{ breakIndex: 0 }],
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
-			data: {},
-			global: data ?? {}
+			data: {}
 		}
 
 		const parsed = await parser.process({ value: markdown, context })
-		return covertSlideResult(context, parsed.toString())
+		return covertSlideResult(context, parsed.toString(), data)
 	}
 
 	return { parse }
 }
 
-function covertSlideResult(ctx: ParserContext, str: string): SlideResult {
+function covertSlideResult(ctx: ParserContext, str: string, data?: Directive): SlideResult {
 	const slideInfo: SlideInfo[] = str.split(PAGE_BREAK_KEY).map((content, index) => {
 		const slide = ctx.slides[index]
+		data = { ...data, ...slide.global }
 		return {
 			index,
 			content,
-			directive: { ...ctx.global, ...slide.directive }
+			directive: { ...structuredClone(data), ...slide.directive }
 		}
 	})
 
