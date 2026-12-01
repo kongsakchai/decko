@@ -2,17 +2,15 @@ import { VFile } from 'vfile'
 import { describe, expect, it } from 'vitest'
 
 import { codeblockTransformer, extractAttributes } from '../../src/transformers/codeblock.js'
-import { CodeContainer, CodeContext, CodeHighlighter, SlideContext } from '../../src/types.js'
+import { CodeContainer, CodeContext, CodeHighlighter, ParserContext } from '../../src/types.js'
 
-function createContext(): SlideContext {
+function createContext(): ParserContext {
 	return {
-		slides: [
-			{ breakIndex: 0, global: {} },
-			{ breakIndex: 1, global: {} }
-		],
+		slides: [{ breakIndex: 0 }, { breakIndex: 1 }],
 		style: [],
 		script: [],
-		extra: {}
+		global: {},
+		data: {}
 	}
 }
 

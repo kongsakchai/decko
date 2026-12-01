@@ -74,7 +74,7 @@ declare module 'mdast' {
 		}
 		attributeBlock: Node & {
 			type: 'attributeBlock'
-			value: ''
+			value: string
 			attr: Attribute
 		}
 		container: Node & {

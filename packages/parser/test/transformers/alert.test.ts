@@ -2,14 +2,15 @@ import { VFile } from 'vfile'
 import { describe, expect, it } from 'vitest'
 
 import { alertTransformer } from '../../src/transformers/alert.js'
-import { SlideContext } from '../../src/types.js'
+import { ParserContext } from '../../src/types.js'
 
-function createContext(): SlideContext {
+function createContext(): ParserContext {
 	return {
-		slides: [{ breakIndex: 0, global: {} }],
+		slides: [{ breakIndex: 0 }],
 		style: [],
 		script: [],
-		extra: {}
+		global: {},
+		data: {}
 	}
 }
 

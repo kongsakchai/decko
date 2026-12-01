@@ -64,6 +64,14 @@ describe('createSlideParser', () => {
 		expect(result.slides[0].content).toContain('<p class="mt-auto">Sakchai Paoin </p>')
 		expect(result.slides[0].content).not.toContain('<div>')
 	})
+
+	it('should render a non-last attribute block as escaped svelte text', async () => {
+		const parser = createSlideParser()
+		const result = await parser.parse('Sakchai Paoin @{ .mt-auto }\nparser')
+
+		expect(result.slides[0].content).toContain("<p>Sakchai Paoin @{'{'} .mt-auto {'}'}\nparser</p>")
+		expect(result.slides[0].content).not.toContain('class="mt-auto"')
+	})
 })
 
 describe('extractFrontmatter', () => {

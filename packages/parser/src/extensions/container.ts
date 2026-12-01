@@ -1,6 +1,6 @@
 import { ok as assert } from 'devlop'
 import type { CompileContext, Extension as FromMarkdownExtension } from 'mdast-util-from-markdown'
-import { asciiAlpha, markdownLineEnding, markdownLineEndingOrSpace } from 'micromark-util-character'
+import { asciiAlpha, markdownLineEnding, markdownLineEndingOrSpace, markdownSpace } from 'micromark-util-character'
 import { codes, constants, types } from 'micromark-util-symbol'
 import type { Code, Construct, Effects, Extension, State, Token, TokenizeContext } from 'micromark-util-types'
 
@@ -13,7 +13,7 @@ import { partialSpaceTokenizer } from './space.js'
 const openContainerPartialTokenizer: Construct = {
 	partial: true,
 	tokenize(this: TokenizeContext, effects, ok, nok) {
-		return factoryContainerSequence(effects, ok, nok, asciiAlpha)
+		return factoryContainerSequence(effects, ok, nok, (code) => asciiAlpha(code) || markdownLineEndingOrSpace(code))
 	}
 }
 
@@ -57,6 +57,7 @@ const containerTokenizer: Construct = {
 		// --- Name
 
 		function openName(code: Code) {
+			if (markdownSpace(code)) return openAttribute(code)
 			effects.enter('containerName')
 			effects.consume(code)
 			return containerName
@@ -192,7 +193,7 @@ function factoryContainerSequence(effects: Effects, ok: State, nok: State, endWi
 // From markdown
 
 function enterContainer(this: CompileContext, token: Token) {
-	this.enter({ type: 'container', children: [], data: { hName: '', hProperties: {} } }, token)
+	this.enter({ type: 'container', children: [], data: { hName: 'div', hProperties: {} } }, token)
 }
 
 function exitContainer(this: CompileContext, token: Token) {

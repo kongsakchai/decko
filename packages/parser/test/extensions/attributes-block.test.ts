@@ -33,13 +33,14 @@ describe('attribute block extension', async () => {
 		)
 
 		const paragraph = node.children[0] as Paragraph
-		expect(paragraph.children).toHaveLength(1)
-		expect(paragraph.data).toEqual({
-			hProperties: expected
-		})
+		expect(paragraph.children).toHaveLength(2)
 		expect(paragraph.children[0]).toMatchObject({
 			type: 'text',
 			value: 'attr '
+		})
+		expect(paragraph.children[1]).toMatchObject({
+			type: 'attributeBlock',
+			attr: expected
 		})
 	})
 
@@ -47,13 +48,14 @@ describe('attribute block extension', async () => {
 		const node = parser.parse('attr @{}')
 
 		const paragraph = node.children[0] as Paragraph
-		expect(paragraph.children).toHaveLength(1)
-		expect(paragraph.data).toEqual({
-			hProperties: {}
-		})
+		expect(paragraph.children).toHaveLength(2)
 		expect(paragraph.children[0]).toMatchObject({
 			type: 'text',
 			value: 'attr '
+		})
+		expect(paragraph.children[1]).toMatchObject({
+			type: 'attributeBlock',
+			attr: {}
 		})
 	})
 
@@ -61,13 +63,13 @@ describe('attribute block extension', async () => {
 		const node = parser.parse('attr @{ @data={data}}')
 
 		const paragraph = node.children[0] as Paragraph
-		expect(paragraph.children).toHaveLength(1)
-		expect(paragraph.data).toEqual({
-			hProperties: {}
-		})
 		expect(paragraph.children[0]).toMatchObject({
 			type: 'text',
 			value: 'attr '
+		})
+		expect(paragraph.children[1]).toMatchObject({
+			type: 'attributeBlock',
+			attr: {}
 		})
 	})
 
@@ -95,13 +97,13 @@ describe('attribute block extension', async () => {
 		const node = parser.parse('attr @{ title="decko\ndecko"\n.class-1\n.class-2 }')
 
 		const paragraph = node.children[0] as Paragraph
-		expect(paragraph.children).toHaveLength(1)
-		expect(paragraph.data).toEqual({
-			hProperties: expected
-		})
 		expect(paragraph.children[0]).toMatchObject({
 			type: 'text',
 			value: 'attr '
+		})
+		expect(paragraph.children[1]).toMatchObject({
+			type: 'attributeBlock',
+			attr: expected
 		})
 	})
 
@@ -116,33 +118,31 @@ describe('attribute block extension', async () => {
 		const node = parser.parse(`attr @{  case1={a + c} case2="\\"a\\"" case3=\`\${click}\` case4=[] }`)
 
 		const paragraph = node.children[0] as Paragraph
-		expect(paragraph.children).toHaveLength(1)
-		expect(paragraph.data).toEqual({
-			hProperties: expected
-		})
+		expect(paragraph.children).toHaveLength(2)
 		expect(paragraph.children[0]).toMatchObject({
 			type: 'text',
 			value: 'attr '
 		})
+		expect(paragraph.children[1]).toMatchObject({
+			type: 'attributeBlock',
+			attr: expected
+		})
 	})
 
-	it('should merge attributes when parent has no children', () => {
+	it('should keep source value and attributes on node', () => {
 		const node = { type: 'attributeBlock', value: '', attr: {} }
-		const parent: { data?: { hProperties: Record<string, unknown> }; children?: unknown[] } = {
-			data: { hProperties: { title: 'decko' } }
-		}
+		const parent = { type: 'paragraph', children: [node] }
 		const context = {
 			stack: [parent, node],
 			data: { attr: { class: ['class-1'] } },
+			sliceSerialize: () => '@{ .class-1 }',
 			exit: () => {}
 		} as unknown as CompileContext
 
 		attributeBlockFromMarkdown.exit!.attributeBlock!.call(context, {} as Token)
 
-		expect(parent.data?.hProperties).toEqual({
-			title: 'decko',
-			class: ['class-1']
-		})
-		expect(parent.children).toBeUndefined()
+		expect(node.value).toBe('@{ .class-1 }')
+		expect(node.attr).toEqual({ class: ['class-1'] })
+		expect(parent.children).toHaveLength(1)
 	})
 })

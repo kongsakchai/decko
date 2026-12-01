@@ -20,11 +20,11 @@ describe('applyTransformers', () => {
 
 		applyTransformers(process, options)
 
-		expect(use).toHaveBeenCalledTimes(8)
-		expect(use.mock.calls[1][1]).toEqual({ highlighter: codeHighlighter, container: codeContainer })
-		expect(use.mock.calls[5][1]).toEqual({ customAlerts: options.customAlerts })
-		expect(use.mock.calls[6][1]).toEqual({ customContainer: options.customContainer })
-		expect(use.mock.calls[7][1]).toEqual({ extensions: [], postExtensions: [] })
+		expect(use).toHaveBeenCalledTimes(9)
+		expect(use.mock.calls[2][1]).toEqual({ highlighter: codeHighlighter, container: codeContainer })
+		expect(use.mock.calls[6][1]).toEqual({ customAlerts: options.customAlerts })
+		expect(use.mock.calls[7][1]).toEqual({ customContainer: options.customContainer })
+		expect(use.mock.calls[8][1]).toEqual({ extensions: [], postExtensions: [] })
 	})
 
 	it('should register all transformers without options', () => {
@@ -33,10 +33,10 @@ describe('applyTransformers', () => {
 
 		applyTransformers(process)
 
-		expect(use).toHaveBeenCalledTimes(8)
-		expect(use.mock.calls[1][1]).toEqual({ highlighter: undefined, container: undefined })
-		expect(use.mock.calls[5][1]).toEqual({ customAlerts: undefined })
-		expect(use.mock.calls[6][1]).toEqual({ customContainer: undefined })
-		expect(use.mock.calls[7][1]).toEqual({ extensions: undefined, postExtensions: undefined })
+		expect(use).toHaveBeenCalledTimes(9)
+		expect(use.mock.calls[2][1]).toEqual({ highlighter: undefined, container: undefined })
+		expect(use.mock.calls[6][1]).toEqual({ customAlerts: undefined })
+		expect(use.mock.calls[7][1]).toEqual({ customContainer: undefined })
+		expect(use.mock.calls[8][1]).toEqual({ extensions: undefined, postExtensions: undefined })
 	})
 })

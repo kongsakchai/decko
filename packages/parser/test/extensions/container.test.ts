@@ -66,13 +66,33 @@ describe('container extension', async () => {
 	})
 
 	it('should return undefined when syntax invalid', async () => {
-		const testcase = [':::', '::::div', '::div']
+		const testcase = ['::::div', '::div']
 
 		for (const str of testcase) {
 			const node = parser.parse(str)
-			expect(node.children[0]).toMatchObject({
+			expect(node.children[0], str).toMatchObject({
 				type: 'paragraph'
 			})
 		}
+	})
+
+	it('should return default container when missing name', async () => {
+		const str = '::: _invalid .class-1 .class-2 #id-1 #id-2 title=decko\n# heading\n:::'
+		const node = parser.parse(str)
+
+		expect(node.children).toHaveLength(1)
+		expect(node.children[0]).toMatchObject({
+			type: 'container',
+			data: { hName: 'div' },
+			children: [{ type: 'heading', children: [{ type: 'text', value: 'heading' }] }]
+		})
+		expect(node.children[0].data).toEqual({
+			hName: 'div',
+			hProperties: {
+				title: 'decko',
+				class: 'class-1 class-2',
+				id: 'id-1'
+			}
+		})
 	})
 })
