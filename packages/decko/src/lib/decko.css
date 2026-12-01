@@ -606,6 +606,7 @@
 		@apply bg-error/20;
 		--alert-title: var(--color-error);
 	}
+	/* Addition alert */
 	blockquote[alert='example'] {
 		@apply bg-detail/20;
 		--alert-title: var(--color-detail);
@@ -614,9 +615,21 @@
 		@apply bg-info/20;
 		--alert-title: var(--color-info);
 	}
+	blockquote[alert='danger'] {
+		@apply bg-error/20;
+		--alert-title: var(--color-error);
+	}
 	blockquote[alert='bug'] {
 		@apply bg-error/20;
 		--alert-title: var(--color-error);
+	}
+	blockquote[alert='question'] {
+		@apply bg-warning/20;
+		--alert-title: var(--color-warning);
+	}
+	blockquote[alert='qoute'] {
+		@apply bg-muted;
+		--alert-title: var(--color-muted-foreground);
 	}
 
 	/* Layout */

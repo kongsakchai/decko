@@ -213,9 +213,15 @@ function enterAttributeSequence(this: CompileContext): void {
 
 function exitAttirbute(this: CompileContext): void {
 	const data = this.data
-	if (data.class && data.class.length > 0) data.attr.class = data.class.join(' ')
-	if (data.id && data.id.length > 0) data.attr.id = data.id[0]
-	if (data.exp && data.exp.length > 0) data.attr.svelteExpression = data.exp
+	if (data.class && data.class.length > 0) {
+		data.attr.class = [...data.class, data.attr.class].filter(Boolean).join(' ')
+	}
+	if (data.id && data.id.length > 0) {
+		data.attr.id = data.attr.id ?? data.id[0]
+	}
+	if (data.exp && data.exp.length > 0) {
+		data.attr.svelteExpression = data.exp
+	}
 }
 
 function exitAttributeSequence(this: CompileContext): void {

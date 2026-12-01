@@ -36,7 +36,10 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
-			"import": "./dist/index.js",
+			"import": "./dist/index.js"
+		},
+		"./decko.css": {
+			"import": "./dist/decko.css",
 			"style": "./dist/decko.css"
 		},
 		"./builtin": {

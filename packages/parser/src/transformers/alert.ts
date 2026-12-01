@@ -4,7 +4,7 @@ import { SKIP, visit } from 'unist-util-visit'
 
 import { Alert, AlertOptions } from '../types.js'
 
-const ALERT_TYPE_REGEX = /^\[!(\w+)\] ?(\w+)?/
+const ALERT_TYPE_REGEX = /^\[!([\p{L}\p{M}\p{N}_]+)\]([^\r\n]+)?/u
 
 const defaultAlert: Record<string, Alert> = {
 	note: {

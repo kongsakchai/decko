@@ -41,7 +41,7 @@ export function styleContent(opts: StyleOptions) {
 	const styles = [
 		'<style lang="postcss">',
 		'@reference "tailwindcss";',
-		'@reference "@deckomd/decko";',
+		'@reference "@deckomd/decko/decko.css";',
 		...opts.styles,
 		'</style>'
 	]

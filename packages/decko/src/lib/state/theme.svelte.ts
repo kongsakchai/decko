@@ -24,6 +24,7 @@ export class Theme {
 	set current(v: string) {
 		this.#forced = undefined
 		this.#selected.current = v
+		this.#appy()
 	}
 
 	get all() {
