@@ -10,10 +10,11 @@ import { partialSpaceTokenizer } from './space.js'
 
 // Tokenize
 
+// An opening fence must have a name or attributes.
 const openContainerPartialTokenizer: Construct = {
 	partial: true,
 	tokenize(this: TokenizeContext, effects, ok, nok) {
-		return factoryContainerSequence(effects, ok, nok, (code) => asciiAlpha(code) || markdownLineEndingOrSpace(code))
+		return factoryContainerSequence(effects, ok, nok, (code) => asciiAlpha(code) || markdownSpace(code))
 	}
 }
 
@@ -58,6 +59,7 @@ const containerTokenizer: Construct = {
 
 		function openName(code: Code) {
 			if (markdownSpace(code)) return openAttribute(code)
+
 			effects.enter('containerName')
 			effects.consume(code)
 			return containerName

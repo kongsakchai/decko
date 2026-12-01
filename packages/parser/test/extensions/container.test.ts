@@ -35,7 +35,7 @@ describe('container extension', async () => {
 	})
 
 	it('should return multiple container', async () => {
-		const str = ':::div\n:::div\n# heading\n:::\n'
+		const str = ':::div\n\n:::div\n\nhhhhh\n\n:::\n\n:::'
 
 		const node = parser.parse(str)
 
@@ -47,7 +47,12 @@ describe('container extension', async () => {
 				{
 					type: 'container',
 					data: { hName: 'div' },
-					children: [{ type: 'heading', children: [{ type: 'text', value: 'heading' }] }]
+					children: [
+						{
+							type: 'paragraph',
+							children: [{ type: 'text', value: 'hhhhh' }]
+						}
+					]
 				}
 			]
 		})
@@ -66,7 +71,7 @@ describe('container extension', async () => {
 	})
 
 	it('should return undefined when syntax invalid', async () => {
-		const testcase = ['::::div', '::div']
+		const testcase = ['::::div', '::div', ':::']
 
 		for (const str of testcase) {
 			const node = parser.parse(str)
@@ -76,8 +81,20 @@ describe('container extension', async () => {
 		}
 	})
 
-	it('should return default container when missing name', async () => {
+	it('should treat bare ::: as closing fence, not opening fence', async () => {
+		const str = ':::\n# heading\n:::'
+
+		const node = parser.parse(str)
+
+		expect(node.children).toHaveLength(3)
+		expect(node.children[0]).toMatchObject({ type: 'paragraph' })
+		expect(node.children[1]).toMatchObject({ type: 'heading' })
+		expect(node.children[2]).toMatchObject({ type: 'paragraph' })
+	})
+
+	it('should return default container when only attributes are provided', async () => {
 		const str = '::: _invalid .class-1 .class-2 #id-1 #id-2 title=decko\n# heading\n:::'
+
 		const node = parser.parse(str)
 
 		expect(node.children).toHaveLength(1)
