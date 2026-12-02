@@ -41,7 +41,7 @@
 	<Popover
 		title="zoom"
 		triggerClass="menu-btn rounded-r-sm"
-		contentClass="bg-card text-card-foreground border-border rounded-md border p-2 px-4 bottom-4"
+		contentClass="bg-card/90 text-card-foreground border-border rounded-md border p-2 px-4 bottom-4"
 	>
 		{#snippet trigger()}
 			<ZoomIcon />

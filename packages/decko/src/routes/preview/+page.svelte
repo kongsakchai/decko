@@ -5,7 +5,7 @@
 </script>
 
 <main class="relative h-full w-full flex-col overflow-scroll">
-	<Container layout="row" zoom={0.5}>
+	<Container>
 		<Content component={Slide} />
 	</Container>
 </main>

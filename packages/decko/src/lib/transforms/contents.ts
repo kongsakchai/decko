@@ -13,17 +13,19 @@ export interface PageOptions {
 }
 
 export function pageContent(content: string, page: number, opts: PageOptions = {}) {
-	const className = opts.class ? `slide ${opts.class}` : 'slide'
+	const className = opts.class ? `class="slide-layout ${opts.class}"` : 'class="slide-layout"'
 	const style = opts.style ? `style="${opts.style}"` : ''
 	const layout = opts.layout || 'default'
 
 	const disableRules = ['<!-- svelte-ignore a11y_no_noninteractive_tabindex -->']
 	const pages = [
 		`{#if page === ${page} || showAll}`,
-		`<section class='${className}' class:show-all={showAll} ${style} data-page='${page}'  layout='${layout}' transition:fade={{duration:100}}>`,
+		`<section class='slide' class:show-all={showAll}  data-page='${page}'   transition:fade={{duration:100}}>`,
+		`<div ${className} ${style} layout='${layout}'> `,
 		opts.split ? `<div class="split" style="${opts.split}">${content}</div>` : content,
 		opts.background ? `<div class='slide-background' style='${opts.background}'></div>` : '',
 		opts.pageNumber ? `<div class="slide-page-number">${opts.pageNumber}</div>` : '',
+		`</div>`,
 		`</section>`,
 		`{/if}`
 	]

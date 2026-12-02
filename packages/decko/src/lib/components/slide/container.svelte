@@ -23,19 +23,18 @@
 	bind:clientHeight={view.viewportHeight}
 >
 	<section
-		id="slide-layout"
-		class="relative top-1/2 left-1/2 origin-center -translate-1/2 overflow-hidden"
+		id="slide-container"
+		class="relative top-1/2 left-1/2 -translate-1/2 overflow-hidden"
 		class:rounded-xl={slideScaleState.current < 1}
+		style:--font-scale={fontScaleState.current}
 		style:width="{view.width}px"
 		style:height="{view.height}px"
 		style:scale={view.scale * slideScaleState.current}
 		{@attach zoom.zoomAttachment}
 	>
-		<!-- container -->
 		<section
-			id="slide-container"
-			class="bg-background relative grid h-full w-full overflow-hidden"
-			style:--font-scale={fontScaleState.current}
+			id="slide-layout"
+			class="bg-background relative grid h-full w-full"
 			style:scale={view.zoom}
 			class:select-none={view.zoom > 1}
 			style:translate="{zoom.translateX}px {zoom.translateY}px"

@@ -145,11 +145,7 @@
 
 		font-weight: 700;
 		line-height: 1.25;
-		margin: 24px 0 16px 0;
-
-		&:first-child {
-			margin-top: 0px;
-		}
+		margin: 0px 0 16px 0;
 	}
 
 	h1 {
@@ -179,11 +175,7 @@
 	/* Text */
 
 	p {
-		margin: 16px 0;
-
-		&:first-child {
-			margin-top: 0px;
-		}
+		margin: 0px 0px 16px 0;
 	}
 
 	strong {
@@ -213,11 +205,7 @@
 	ul,
 	ol {
 		padding-left: 20px;
-		margin: 16px 0;
-
-		&:first-child {
-			margin-top: 0px;
-		}
+		margin: 0px 0px 16px 0;
 	}
 
 	ol {
@@ -238,11 +226,7 @@
 	blockquote {
 		@apply text-muted-foreground border-l-muted-foreground border-l-2 pl-4;
 		padding-left: 16px;
-		margin: 16px 0;
-
-		&:first-child {
-			margin-top: 0px;
-		}
+		margin: 0px 0px 16px 0;
 	}
 
 	blockquote > p {
@@ -256,11 +240,7 @@
 		display: block;
 		border-collapse: collapse;
 		overflow-y: auto;
-		margin: 16px 0;
-
-		&:first-child {
-			margin-top: 0px;
-		}
+		margin: 0px 0px 16px 0;
 	}
 
 	th,
@@ -369,33 +349,28 @@
 	/* Slide */
 
 	section.slide {
-		@apply text-foreground font-primary;
+		@apply text-foreground font-primary bg-background;
 
 		position: relative;
 		width: 100%;
-		min-height: 100%;
+		height: 100%;
+		overflow: hidden;
 		font-size: calc(var(--font-size, 1em) * var(--font-scale, 1));
-
-		overflow-y: scroll;
 
 		/* support for stacking context*/
 		isolation: isolate;
+	}
 
-		&::before {
-			@apply bg-background;
-			content: '';
-			position: fixed;
-			width: 100%;
-			height: 100%;
-			inset: 0;
-			z-index: -2;
-			user-select: none;
-		}
+	section.slide .slide-layout {
+		width: 100%;
+		height: 100%;
+		overflow: auto;
+		padding: 2rem 3rem;
 	}
 
 	section.slide .slide-background,
 	section.slide img[bg] {
-		position: fixed;
+		position: absolute;
 		width: 100%;
 		height: 100%;
 		z-index: -1;
@@ -409,7 +384,7 @@
 
 	section.slide .slide-page-number {
 		@apply text-xs;
-		position: fixed;
+		position: absolute;
 		bottom: 1rem;
 		right: 1rem;
 	}
@@ -419,10 +394,6 @@
 		grid-template-columns: var(--split-col);
 		grid-template-rows: var(--split-row);
 		gap: var(--split-gap);
-
-		position: relative;
-		width: 100%;
-		height: 100%;
 
 		& > * {
 			min-width: 0;
@@ -434,11 +405,7 @@
 	[class*='language-'] {
 		@apply bg-code-background rounded-md;
 		position: relative;
-		margin: 16px 0;
-
-		&:first-child {
-			margin-top: 0px;
-		}
+		margin: 0px 0px 16px 0;
 	}
 
 	[class*='language-'] pre {
@@ -668,23 +635,22 @@
 		padding: 0rem;
 	}
 
-	[layout^='default'] {
-		padding: 1.5rem 3rem;
-	}
-
 	[layout^='center'] {
+		display: grid;
 		align-content: center;
 		justify-items: center;
 	}
 
 	[layout^='cover'] {
+		display: grid;
 		align-content: center;
 		font-size: 1.5em;
 	}
 
 	[layout^='cover-center'] {
-		align-content: center;
+		display: grid;
 		justify-items: center;
+		align-content: center;
 		font-size: 1.5em;
 	}
 }
