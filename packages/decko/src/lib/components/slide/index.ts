@@ -1,21 +1,8 @@
-import AppearanceSetting from './appearance-setting.svelte'
-import Container from './container.svelte'
-import Content from './content.svelte'
-import Control from './control.svelte'
-import Navigation from './navigation.svelte'
-import Progress from './progress.svelte'
-import Provider from './provider.svelte'
-import ViewControl from './view-control.svelte'
-import ZoomContainer from './zoom-container.svelte'
-
-export const Slide = {
-	Provider,
-	AppearanceSetting,
-	Navigation,
-	ViewControl,
-	Container,
-	Progress,
-	ZoomContainer,
-	Content,
-	Control
-}
+export { default as AppearanceSetting } from './appearance-setting.svelte'
+export { default as Container } from './container.svelte'
+export { default as Content } from './content.svelte'
+export { default as Control } from './control.svelte'
+export { default as Navigation } from './navigation.svelte'
+export { default as Progress } from './progress.svelte'
+export { default as Provider } from './provider.svelte'
+export { default as ViewControl } from './view-control.svelte'

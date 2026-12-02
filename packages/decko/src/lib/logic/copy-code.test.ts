@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { initCopyCode } from './copy-code.js'
+import { registerCopyCode } from './copy-code.js'
 
 function createButton(pre: { textContent: string } | null, hasParent = true) {
 	return {
@@ -12,7 +12,7 @@ function createButton(pre: { textContent: string } | null, hasParent = true) {
 	}
 }
 
-describe('initCopyCode', () => {
+describe('registerCopyCode', () => {
 	afterEach(() => {
 		vi.unstubAllGlobals()
 		vi.useRealTimers()
@@ -22,7 +22,7 @@ describe('initCopyCode', () => {
 	it('should do nothing when window is undefined', () => {
 		vi.stubGlobal('window', undefined)
 
-		expect(() => initCopyCode()).not.toThrow()
+		expect(() => registerCopyCode()).not.toThrow()
 	})
 
 	it('should register copyCode on window', () => {
@@ -30,7 +30,7 @@ describe('initCopyCode', () => {
 		vi.stubGlobal('window', window)
 		vi.stubGlobal('document', {})
 
-		initCopyCode()
+		registerCopyCode()
 
 		expect(window.copyCode).toBeTypeOf('function')
 	})
@@ -45,7 +45,7 @@ describe('initCopyCode', () => {
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
 		vi.stubGlobal('document', {})
-		initCopyCode()
+		registerCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)
 		await vi.runAllTimersAsync()
@@ -65,7 +65,7 @@ describe('initCopyCode', () => {
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
 		vi.stubGlobal('document', {})
-		initCopyCode()
+		registerCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)
 
@@ -80,7 +80,7 @@ describe('initCopyCode', () => {
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
 		vi.stubGlobal('document', {})
-		initCopyCode()
+		registerCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)
 
@@ -95,7 +95,7 @@ describe('initCopyCode', () => {
 		vi.stubGlobal('navigator', { clipboard: { writeText } })
 		vi.stubGlobal('window', window)
 		vi.stubGlobal('document', {})
-		initCopyCode()
+		registerCopyCode()
 
 		window.copyCode({ currentTarget: button } as unknown as Event)
 

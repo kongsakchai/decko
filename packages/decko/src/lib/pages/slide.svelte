@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Slide } from '@/components/slide/index.js'
+	import { Slide } from '@/components/index.js'
 	import type { SlideComponent, SlideData } from '../types.js'
 
 	interface Props {
@@ -19,9 +19,9 @@
 <main class="relative h-full w-full">
 	<Slide.Provider {data} {width} {height}>
 		<Slide.Container>
-			<Slide.ZoomContainer>
-				<Slide.Content component={SlideContent} />
-			</Slide.ZoomContainer>
+			<!-- <Slide.ZoomContainer> -->
+			<Slide.Content component={SlideContent} />
+			<!-- </Slide.ZoomContainer> -->
 
 			<Slide.Progress />
 		</Slide.Container>

@@ -68,6 +68,6 @@ export const stepExtension: Extension = (ctx) => {
 	ctx.currentSlide.directive.step = Math.max(asNumber(ctx.currentSlide.directive?.step, 0), stepData.maxStep)
 
 	const stepEntries = JSON.stringify(stepData.steps)
-	const stepper = `{stepperClass('${lz.compressToBase64(stepEntries)}',step)}`
-	ctx.nodeAttrs.class = [ctx.nodeAttrs.class, stepper].filter(Boolean).join(' ')
+	const step = `{stepClass('${lz.compressToBase64(stepEntries)}',step)}`
+	ctx.nodeAttrs.class = [ctx.nodeAttrs.class, step].filter(Boolean).join(' ')
 }

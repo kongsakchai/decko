@@ -23,7 +23,7 @@ function decodeSteps(encoded: string): StepAction[] {
 	}
 }
 
-export function stepperClass(encodedSteps: string, curStep: number) {
+export function stepClass(encodedSteps: string, curStep: number) {
 	const steps = decodeSteps(encodedSteps)
 
 	const result = steps.flatMap((s) => {

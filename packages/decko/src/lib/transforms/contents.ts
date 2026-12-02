@@ -63,14 +63,14 @@ export function scriptContent(opts: ScriptOptions) {
 	// // svelte - auto remove when don't use
 	imports.push(
 		`import {blur,crossfade,draw,fade,fly,scale,slide as slide } from 'svelte/transition'`,
-		`import { stepperClass } from '@deckomd/decko/logic/stepper'`,
-		'import { initCopyCode } from "@deckomd/decko/logic/copy-code"',
+		`import { stepClass } from '@deckomd/decko/logic/step'`,
+		'import { registerCopyCode } from "@deckomd/decko/logic/copy-code"',
 		`import { CodeStepBlock } from "@deckomd/decko/components"`,
 		...opts.imports
 	)
 
 	if (opts.data.hasCode) {
-		runs.push('initCopyCode()')
+		runs.push('registerCopyCode()')
 	}
 
 	const scripts = [
