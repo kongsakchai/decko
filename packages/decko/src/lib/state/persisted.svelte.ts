@@ -31,7 +31,12 @@ export class PersistedState<T> {
 	get current() {
 		this.#subscribe?.()
 		const store = this.#storage?.getItem(this.#key)
-		return store ? JSON.parse(store) : this.#fallback
+		try {
+			return store ? JSON.parse(store) : this.#fallback
+		} catch {
+			this.#storage?.removeItem(this.#key)
+			return this.#fallback
+		}
 	}
 
 	set current(val: T) {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ViewContext } from '@/context/index.js'
-	import { useSlideZoom } from '@/logic/use-zoom.svelte'
+	import { useSlideZoom } from '@/logic/use-zoom.svelte.js'
 	import { fontScaleState, slideScaleState } from '@/state/index.js'
 
 	import type { Snippet } from 'svelte'
@@ -16,13 +16,13 @@
 	const zoom = useSlideZoom(view)
 </script>
 
-<section
+<div
 	id="slide-backdrop"
 	class="relative h-full w-full overflow-hidden bg-[#242424] transition-all dark:bg-black"
 	bind:clientWidth={view.viewportWidth}
 	bind:clientHeight={view.viewportHeight}
 >
-	<section
+	<div
 		id="slide-container"
 		class="relative top-1/2 left-1/2 -translate-1/2 overflow-hidden"
 		class:rounded-xl={slideScaleState.current < 1}
@@ -32,17 +32,17 @@
 		style:scale={view.scale * slideScaleState.current}
 		{@attach zoom.zoomAttachment}
 	>
-		<section
-			id="slide-layout"
+		<div
+			id="slide-zoom-layer"
 			class="bg-background relative grid h-full w-full"
 			style:scale={view.zoom}
 			class:select-none={view.zoom > 1}
 			style:translate="{zoom.translateX}px {zoom.translateY}px"
 		>
 			{@render children?.()}
-		</section>
-	</section>
-</section>
+		</div>
+	</div>
+</div>
 
 <style lang="postcss">
 	#slide-container {

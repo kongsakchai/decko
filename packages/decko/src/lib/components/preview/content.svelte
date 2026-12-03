@@ -2,11 +2,10 @@
 	import type { SlideComponent } from '@/types.js'
 
 	interface Props {
-		scale?: number
 		component: SlideComponent
 	}
 
-	const { component: SlideContent, scale = 0.5 }: Props = $props()
+	const { component: SlideContent }: Props = $props()
 </script>
 
-<SlideContent page={1} step={999} slideScale={scale} showAll />
+<SlideContent page={1} step={999} showAll />

@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { SlideContext, ViewContext } from '@/context/index.js'
-	import { themeState } from '@/state/index.js'
 	import type { SlideData } from '@/types.js'
-	import { asString, asStringArray } from '@/utils.js'
 	import { untrack, type Snippet } from 'svelte'
 
 	interface Props {
@@ -19,11 +17,6 @@
 	ViewContext.create(
 		untrack(() => width),
 		untrack(() => height)
-	)
-
-	themeState.setup(
-		untrack(() => asString(data.theme, '')),
-		untrack(() => asStringArray(data.themes) ?? [])
 	)
 </script>
 

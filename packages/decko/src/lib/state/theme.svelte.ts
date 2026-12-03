@@ -1,4 +1,6 @@
 import { isBrowser } from '@/logic/events.js'
+import type { SlideData } from '@/types.js'
+import { asString, asStringArray } from '@/utils.js'
 
 import { PersistedState } from './persisted.svelte.js'
 
@@ -39,3 +41,7 @@ export class Theme {
 }
 
 export const themeState = new Theme()
+
+export function setupTheme(data: SlideData) {
+	themeState.setup(asString(data.theme, ''), asStringArray(data.themes) ?? [])
+}

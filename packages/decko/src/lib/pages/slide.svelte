@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { untrack } from 'svelte'
+
+	import { setupTheme } from '@/state/index.js'
+
 	import { Slide } from '@/components/index.js'
 	import type { SlideComponent, SlideData } from '../types.js'
 
@@ -10,6 +14,8 @@
 	}
 
 	const { data, slide: SlideContent, width = 1280, height = 720 }: Props = $props()
+
+	setupTheme(untrack(() => data))
 </script>
 
 <svelte:head>

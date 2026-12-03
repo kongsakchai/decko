@@ -1,0 +1,31 @@
+<script lang="ts">
+	import { darkModeState, themeState } from '@/state/index.js'
+
+	import ControlRoot from '../control-root.svelte'
+	import DarkModeToogle from '../dark-mode-toogle.svelte'
+	import ThemeSelector from '../theme-selector.svelte'
+
+	import { DownloadIcon } from '@/icons/index.js'
+</script>
+
+<ControlRoot class="absolute top-0 left-0 flex gap-4 p-6 ">
+	<div class="menu">
+		<DarkModeToogle class="menu-btn" toggle={() => darkModeState.toggle()} isDark={darkModeState.isDark} />
+
+		<div class=" border-border border-l"></div>
+
+		<ThemeSelector
+			class="menu-btn"
+			position="bottom"
+			bind:theme={themeState.current}
+			themes={themeState.all}
+			isDark={darkModeState.isDark}
+		/>
+
+		<div class=" border-border border-l"></div>
+
+		<button class="menu-btn">
+			<DownloadIcon />
+		</button>
+	</div>
+</ControlRoot>
