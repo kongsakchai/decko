@@ -1,7 +1,5 @@
-import 'mdast'
-import 'mdast-util-from-markdown'
-import 'micromark-util-types'
-
+// import 'mdast-util-from-markdown'
+// import 'micromark-util-types'
 import { Attribute, ParserContext } from './types.js'
 
 declare module 'micromark-util-types' {

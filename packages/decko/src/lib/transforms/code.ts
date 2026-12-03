@@ -94,7 +94,8 @@ export const codeHighlighter: CodeHighlighter = async (ctx) => {
 	}
 
 	ctx.parser.data.hasCode = true
-	if (ctx.nodeAttrs.codeStep == null) {
+
+	if (ctx.nodeAttrs.stepCode == null) {
 		return highlighter.codeToHast(ctx.code, {
 			lang: ctx.lang,
 			meta: {

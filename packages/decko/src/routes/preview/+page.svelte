@@ -1,11 +1,6 @@
 <script lang="ts">
-	import Container from '@/components/preview/container.svelte'
-	import Content from '@/components/preview/content.svelte'
-	import Slide from '../../example/example.svelte.md'
+	import Print from '@/pages/print.svelte'
+	import Slide, { data } from '../../example/example.svelte.md'
 </script>
 
-<main class="relative h-full w-full flex-col overflow-scroll">
-	<Container>
-		<Content component={Slide} />
-	</Container>
-</main>
+<Print slide={Slide} {data} />
