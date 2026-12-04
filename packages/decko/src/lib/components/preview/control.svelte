@@ -6,6 +6,12 @@
 	import ThemeSelector from '../theme-selector.svelte'
 
 	import { DownloadIcon } from '@/icons/index.js'
+
+	interface Props {
+		pdfEndpoint?: string
+	}
+
+	let { pdfEndpoint }: Props = $props()
 </script>
 
 <ControlRoot class="absolute top-0 left-0 flex gap-4 p-6 ">
@@ -22,10 +28,13 @@
 			isDark={darkModeState.isDark}
 		/>
 
-		<div class=" border-border border-l"></div>
+		{#if pdfEndpoint}
+			<div class=" border-border border-l"></div>
 
-		<button class="menu-btn">
-			<DownloadIcon />
-		</button>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+			<a class="menu-btn text-card-foreground" href={pdfEndpoint} target="_blank">
+				<DownloadIcon />
+			</a>
+		{/if}
 	</div>
 </ControlRoot>
