@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { SlideContext } from '@/context/index.js'
-	import ArrowLeftIcon from '@/icons/arrow-left-icon.svelte'
-	import ArrowRightIcon from '@/icons/arrow-right-icon.svelte'
+	import { SlideContext } from '#lib/context/index.js'
+	import { ArrowLeftIcon, ArrowRightIcon } from '#lib/icons/index.js'
 
 	const slide = SlideContext.get()
 </script>

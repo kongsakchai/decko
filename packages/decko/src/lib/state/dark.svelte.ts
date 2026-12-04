@@ -1,4 +1,4 @@
-import { isBrowser } from '@/logic/events.js'
+import { isBrowser } from '#lib/logic/events.js'
 
 import { PersistedState } from './persisted.svelte.js'
 

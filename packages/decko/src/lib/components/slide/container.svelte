@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { twMerge } from 'tailwind-merge'
 
-	import { ViewContext } from '@/context/index.js'
-	import { useSlideZoom } from '@/logic/use-zoom.svelte.js'
-	import { fontScaleState, slideScaleState } from '@/state/index.js'
+	import { ViewContext } from '#lib/context/index.js'
+	import { useSlideZoom } from '#lib/logic/use-zoom.svelte.js'
+	import { fontScaleState, slideScaleState } from '#lib/state/index.js'
 
 	import type { Snippet } from 'svelte'
 

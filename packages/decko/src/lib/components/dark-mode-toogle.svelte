@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition'
 
-	import MoonIcon from '@/icons/moon-icon.svelte'
-	import SunIcon from '@/icons/sun-icon.svelte'
+	import { MoonIcon, SunIcon } from '#lib/icons/index.js'
 	import { twMerge } from 'tailwind-merge'
 
 	interface Props {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Explorer } from '@deckomd/decko/pages'
+	import { ExplorerPage } from '#lib/pages'
 </script>
 
-<Explorer title="decko" files={['slide-1.md', 'slide-2.md', 'directory/slide-3.md']} />
+<ExplorerPage title="decko" files={['slide-1.md', 'slide-2.md', 'directory/slide-3.md']} />

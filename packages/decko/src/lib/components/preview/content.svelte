@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SlideComponent } from '@/types.js'
+	import type { SlideComponent } from '#lib/types.js'
 
 	interface Props {
 		component: SlideComponent

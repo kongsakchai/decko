@@ -1,6 +1,6 @@
-import { isBrowser } from '@/logic/events.js'
-import type { SlideData } from '@/types.js'
-import { asString, asStringArray } from '@/utils.js'
+import { isBrowser } from '#lib/logic/events.js'
+import type { SlideData } from '#lib/types.js'
+import { asString, asStringArray } from '#lib/utils.js'
 
 import { PersistedState } from './persisted.svelte.js'
 

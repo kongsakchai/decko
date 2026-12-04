@@ -1,4 +1,4 @@
-import { isBrowser } from '@/logic/events.js'
+import { isBrowser } from '#lib/logic/events.js'
 
 import { on } from 'svelte/events'
 import { createSubscriber } from 'svelte/reactivity'

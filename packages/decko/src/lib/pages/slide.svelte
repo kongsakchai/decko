@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { setupTheme } from '@/state/index.js'
+	import { setupTheme } from '#lib/state/index.js'
 
-	import { Slide } from '@/components/index.js'
+	import { Slide } from '#lib/components/index.js'
 	import type { SlideComponent, SlideData } from '../types.js'
 
 	interface Props {

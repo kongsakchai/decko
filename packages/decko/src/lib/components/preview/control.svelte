@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { darkModeState, themeState } from '@/state/index.js'
+	import { darkModeState, themeState } from '#lib/state/index.js'
 
 	import ControlRoot from '../control-root.svelte'
 	import DarkModeToogle from '../dark-mode-toogle.svelte'
 	import ThemeSelector from '../theme-selector.svelte'
 
-	import { DownloadIcon } from '@/icons/index.js'
+	import { DownloadIcon } from '#lib/icons/index.js'
 
 	interface Props {
-		pdfEndpoint?: string
+		exportPath?: string
 	}
 
-	let { pdfEndpoint }: Props = $props()
+	let { exportPath }: Props = $props()
 </script>
 
 <ControlRoot class="absolute top-0 left-0 flex gap-4 p-6 ">
@@ -28,11 +28,11 @@
 			isDark={darkModeState.isDark}
 		/>
 
-		{#if pdfEndpoint}
+		{#if exportPath}
 			<div class=" border-border border-l"></div>
 
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-			<a class="menu-btn text-card-foreground" href={pdfEndpoint} target="_blank">
+			<a class="menu-btn text-card-foreground" href={exportPath} target="_blank">
 				<DownloadIcon />
 			</a>
 		{/if}
