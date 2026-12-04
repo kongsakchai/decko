@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { twMerge } from 'tailwind-merge'
+
 	import { ViewContext } from '@/context/index.js'
 	import { useSlideZoom } from '@/logic/use-zoom.svelte.js'
 	import { fontScaleState, slideScaleState } from '@/state/index.js'
@@ -7,9 +9,10 @@
 
 	interface Props {
 		children?: Snippet
+		class?: string
 	}
 
-	let { children }: Props = $props()
+	let { children, class: className }: Props = $props()
 
 	const view = ViewContext.get()
 
@@ -17,30 +20,23 @@
 </script>
 
 <div
-	id="slide-backdrop"
-	class="relative h-full w-full overflow-hidden bg-[#242424] transition-all dark:bg-black"
-	bind:clientWidth={view.viewportWidth}
-	bind:clientHeight={view.viewportHeight}
+	id="slide-container"
+	class={twMerge('relative inset-1/2 -translate-1/2 overflow-hidden', className)}
+	class:rounded-xl={slideScaleState.current < 1}
+	style:--font-scale={fontScaleState.current}
+	style:width="{view.slide.width}px"
+	style:height="{view.slide.height}px"
+	style:scale={view.fitScale * slideScaleState.current}
+	{@attach zoom.attachment}
 >
 	<div
-		id="slide-container"
-		class="relative top-1/2 left-1/2 -translate-1/2 overflow-hidden"
-		class:rounded-xl={slideScaleState.current < 1}
-		style:--font-scale={fontScaleState.current}
-		style:width="{view.width}px"
-		style:height="{view.height}px"
-		style:scale={view.scale * slideScaleState.current}
-		{@attach zoom.zoomAttachment}
+		id="slide-zoom-layer"
+		class="bg-background relative grid h-full w-full"
+		style:scale={view.zoom}
+		class:select-none={view.isZoomed}
+		style:translate="{zoom.translateX}px {zoom.translateY}px"
 	>
-		<div
-			id="slide-zoom-layer"
-			class="bg-background relative grid h-full w-full"
-			style:scale={view.zoom}
-			class:select-none={view.zoom > 1}
-			style:translate="{zoom.translateX}px {zoom.translateY}px"
-		>
-			{@render children?.()}
-		</div>
+		{@render children?.()}
 	</div>
 </div>
 

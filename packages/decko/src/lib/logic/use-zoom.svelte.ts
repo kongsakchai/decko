@@ -64,7 +64,7 @@ export function useSlideZoom(view: { zoom: number }) {
 		get translateY() {
 			return translateY
 		},
-		zoomAttachment: attachment
+		attachment: attachment
 	}
 }
 
