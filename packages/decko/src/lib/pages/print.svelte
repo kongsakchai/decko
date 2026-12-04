@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { usePrint } from '@/logic/use-print.svelte'
+	import { usePrint } from '#lib/logic/use-print.svelte'
 
-	import { Preview } from '@/components/index.js'
-	import { setupTheme } from '@/state/index.js'
-	import type { SlideComponent, SlideData } from '@/types.js'
+	import { Preview } from '#lib/components/index.js'
+	import { setupTheme } from '#lib/state/index.js'
+	import type { SlideComponent, SlideData } from '#lib/types.js'
 
 	interface Props {
 		data: SlideData
 		slide: SlideComponent
-		pdfPath?: string
+		exportPath?: string
 	}
 
-	const { data, slide: SlideContent, pdfPath }: Props = $props()
+	const { data, slide: SlideContent, exportPath }: Props = $props()
 
 	// svelte-ignore state_referenced_locally
 	setupTheme(data)
@@ -30,7 +30,7 @@
 	<Preview.Container {viewWidth} scale={0.7}>
 		<Preview.Content component={SlideContent} />
 	</Preview.Container>
-	<Preview.Control pdfEndpoint={pdfPath} />
+	<Preview.Control {exportPath} />
 </main>
 
 <style>

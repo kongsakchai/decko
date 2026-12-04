@@ -1,5 +1,5 @@
-import { isBrowser } from '@/logic/events.js'
-import type { SlideData } from '@/types.js'
+import { isBrowser } from '#lib/logic/events.js'
+import type { SlideData } from '#lib/types.js'
 
 import { createContext } from 'svelte'
 

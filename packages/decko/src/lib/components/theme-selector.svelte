@@ -1,5 +1,5 @@
 <script lang="ts">
-	import PalleteIcon from '@/icons/pallete-icon.svelte'
+	import { PalleteIcon } from '#lib/icons/index.js'
 	import { twMerge } from 'tailwind-merge'
 	import Popover from './popover.svelte'
 

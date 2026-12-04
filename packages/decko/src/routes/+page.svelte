@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SlidePlayer } from '@/pages'
+	import { SlidePage } from '#lib/pages'
 
 	import Slide, { data } from '../example/example.svelte.md'
 </script>
@@ -10,4 +10,4 @@
 
 <!-- <Explorer title="decko" files={data} /> -->
 
-<SlidePlayer slide={Slide} {data} />
+<SlidePage slide={Slide} {data} />

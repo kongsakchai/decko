@@ -33,6 +33,9 @@
 	},
 	"types": "./dist/index.d.ts",
 	"main": "./dist/index.js",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",

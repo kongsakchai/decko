@@ -1,4 +1,4 @@
-import { exportPDF } from '@/server/export-pdf'
+import { exportPDF } from '#lib/server/export-pdf'
 
 import { type RequestHandler, error } from '@sveltejs/kit'
 

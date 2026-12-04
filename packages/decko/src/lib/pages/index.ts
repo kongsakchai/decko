@@ -1,2 +1,3 @@
-export { default as Explorer } from './explorer.svelte'
-export { default as SlidePlayer } from './slide.svelte'
+export { default as ExplorerPage } from './explorer.svelte'
+export { default as PrintPage } from './print.svelte'
+export { default as SlidePage } from './slide.svelte'

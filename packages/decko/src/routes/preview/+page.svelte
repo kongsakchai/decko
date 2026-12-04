@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Print from '@/pages/print.svelte'
+	import { PrintPage } from '#lib/pages'
 	import Slide, { data } from '../../example/example.svelte.md'
 </script>
 
-<Print slide={Slide} {data} pdfPath="/export?from={encodeURI('/preview')}" />
+<PrintPage slide={Slide} {data} exportPath="/export?from={encodeURI('/preview')}" />

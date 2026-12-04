@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { decko } from './index.js'
+
 const mocks = vi.hoisted(() => {
 	const parse = vi.fn()
 
@@ -42,30 +44,29 @@ vi.mock('lz-string', () => ({
 }))
 vi.mock('pele', () => ({ render: mocks.render }))
 
-import { decko } from './index.js'
-
 type Slide = {
 	index: number
 	directive: Record<string, unknown>
 	content: string
 }
 
-function mockParseResult(options: {
-	slides?: Slide[]
-	script?: string[]
-	style?: string[]
-	data?: Record<string, unknown>
-} = {}) {
+function mockParseResult(
+	options: {
+		slides?: Slide[]
+		script?: string[]
+		style?: string[]
+		data?: Record<string, unknown>
+	} = {}
+) {
 	mocks.extractFrontmatter.mockReturnValue({
 		body: '# Hello',
 		metadata: { title: 'Title', themes: ['default', 'claude'], css: ['main.css'] }
 	})
 	mocks.parse.mockResolvedValue({
-		slides:
-			options.slides ?? [
-				{ index: 0, directive: {}, content: '<h1>One</h1>' },
-				{ index: 1, directive: { class: 'wide', split: 2, step: 2, note: 'note' }, content: '<p>Two</p>' }
-			],
+		slides: options.slides ?? [
+			{ index: 0, directive: {}, content: '<h1>One</h1>' },
+			{ index: 1, directive: { class: 'wide', split: 2, step: 2, note: 'note' }, content: '<p>Two</p>' }
+		],
 		script: options.script ?? ['const answer = 42'],
 		style: options.style ?? ['.a { color: red; }'],
 		data: options.data ?? { hasCode: true, assets: { 'img.png': '__assets0' } }
@@ -134,8 +135,8 @@ describe('decko', () => {
 		expect(code).toContain("class='slide wide'")
 		expect(code).toContain('<div class="split" style="--split-col: repeat(2,1fr)"><p>Two</p></div>')
 		expect(code).toContain("layout='default'")
-		expect(code).toContain('data-page=\'1\'')
-		expect(code).toContain('data-page=\'2\'')
+		expect(code).toContain("data-page='1'")
+		expect(code).toContain("data-page='2'")
 	})
 
 	it('should serialize slideData with pages, steps and notes', async () => {
@@ -151,10 +152,7 @@ describe('decko', () => {
 			title: 'Title',
 			themes: ['default', 'claude'],
 			css: ['main.css'],
-			pages: [
-				{ page: 1 },
-				{ page: 2, note: 'note', step: 2 }
-			]
+			pages: [{ page: 1 }, { page: 2, note: 'note', step: 2 }]
 		})
 	})
 

@@ -1,5 +1,5 @@
-import type { StepAction } from '@/transforms/step.js'
-import { uniqueArray } from '@/utils'
+import type { StepAction } from '#lib/transforms/step.js'
+import { uniqueArray } from '#lib/utils.js'
 
 import lz from 'lz-string'
 

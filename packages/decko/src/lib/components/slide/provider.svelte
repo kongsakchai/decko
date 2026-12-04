@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { SlideContext, ViewContext } from '@/context/index.js'
-	import type { SlideData } from '@/types.js'
+	import { SlideContext, ViewContext } from '#lib/context/index.js'
+	import type { SlideData } from '#lib/types.js'
 	import { type Snippet } from 'svelte'
 
 	interface Props {

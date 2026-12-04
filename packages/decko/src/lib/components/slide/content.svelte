@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { SlideContext, ViewContext } from '@/context/index.js'
-	import { slideScaleState } from '@/state/index.js'
-	import type { SlideComponent } from '@/types.js'
+	import { SlideContext, ViewContext } from '#lib/context/index.js'
+	import { slideScaleState } from '#lib/state/index.js'
+	import type { SlideComponent } from '#lib/types.js'
 
 	interface Props {
 		component: SlideComponent

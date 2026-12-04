@@ -1,4 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
+import { beforeEach } from 'vitest'
+
+import { DarkMode, darkModeState } from './dark.svelte.js'
+import { PersistedState } from './persisted.svelte.js'
+import { fontScaleState, slideScaleState } from './scale.svelte.js'
+import { Theme, themeState } from './theme.svelte.js'
 
 const storage = vi.hoisted(() => {
 	const store: Record<string, string> = {}
@@ -43,13 +49,6 @@ vi.mock('svelte/reactivity', () => ({
 		return subscriber
 	}
 }))
-
-import { beforeEach } from 'vitest'
-
-import { DarkMode, darkModeState } from './dark.svelte.js'
-import { PersistedState } from './persisted.svelte.js'
-import { fontScaleState, slideScaleState } from './scale.svelte.js'
-import { Theme, themeState } from './theme.svelte.js'
 
 beforeEach(() => {
 	storage.reset()
