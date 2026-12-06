@@ -1,7 +1,7 @@
 import { EXPLORER_ID, virtualExplorer } from './explorer.js'
 import { virtualEntryHTML } from './html.js'
 import { virtualMarkdown } from './markdown.js'
-import { PDF_PREFIX, PDF_SUFFIX, virtualPDF } from './pdf.js'
+import { PRINT_PREFIX, PRINT_SUFFIX, virtualPrint } from './print.js'
 import { SLIDE_PREFIX, SLIDE_SUFFIX, virtualSlide } from './slide.js'
 import { STYLE_ID, virtualStyle } from './styles.js'
 import { defineVirtualModule } from './virtual.js'
@@ -27,10 +27,10 @@ export const virtualRoutes = [
 		content: virtualSlide
 	}),
 	defineVirtualModule({
-		prefix: PDF_PREFIX,
-		suffix: PDF_SUFFIX,
+		prefix: PRINT_PREFIX,
+		suffix: PRINT_SUFFIX,
 		params: 'markdown',
-		content: virtualPDF
+		content: virtualPrint
 	}),
 	defineVirtualModule({
 		suffix: '.md',

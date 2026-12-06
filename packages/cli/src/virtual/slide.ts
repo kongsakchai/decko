@@ -14,9 +14,9 @@ export const virtualSlide: VirtualContent = (ctx) => {
 	if (!markdown) return `<h1>404</h1>`
 	return [
 		`<script lang="ts">`,
-		`import { SlidePlayer } from '@deckomd/decko/pages'`,
+		`import { SlidePage } from '@deckomd/decko/pages'`,
 		`import Slide, { data } from '${markdown}'`,
 		`</script>`,
-		`<SlidePlayer slide={Slide} data={data} />`
+		`<SlidePage slide={Slide} data={data} />`
 	].join('\n')
 }

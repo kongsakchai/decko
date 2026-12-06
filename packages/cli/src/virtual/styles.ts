@@ -6,7 +6,7 @@ export const virtualStyle: VirtualContent = (ctx) => {
 	return [
 		`@import 'tailwindcss';`,
 		`@import 'tw-animate-css';`,
-		`@import '@deckomd/decko';`,
+		`@import '@deckomd/decko/decko.css';`,
 		`@source '${ctx.root}';`,
 		`:root {`,
 		`	font-synthesis: none;`,
