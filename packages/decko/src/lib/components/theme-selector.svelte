@@ -17,7 +17,7 @@
 <Popover
 	title="theme"
 	triggerClass={twMerge('relative h-8.5 w-8.5 appearance-none overflow-hidden rounded-md', className)}
-	contentClass="bottom-4 top-4 bg-card/90 text-card-foreground border-border rounded-md border p-1 flex-col"
+	contentClass="bottom-4 top-4 bg-card text-card-foreground border-border rounded-md border p-1 flex-col"
 	{position}
 >
 	{#snippet trigger()}

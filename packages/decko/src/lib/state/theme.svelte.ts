@@ -5,38 +5,46 @@ import { asString, asStringArray } from '#lib/utils.js'
 import { PersistedState } from './persisted.svelte.js'
 
 export class Theme {
-	#selected = new PersistedState<string>('deck-theme', 'default')
-	#forced = $state<string>()
+	#persisted = new PersistedState<string>('deck-theme', 'default')
+	#override = $state<string>()
 	#list = $state<string[]>([])
 
 	constructor() {
-		this.#appy()
+		this.#apply()
 	}
 
-	#appy() {
+	#apply() {
 		if (isBrowser()) {
 			document.documentElement.dataset.theme = this.current
 		}
 	}
 
 	get current() {
-		return this.#forced ?? this.#selected.current
+		return this.#override ?? this.#persisted.current
 	}
 
 	set current(v: string) {
-		this.#forced = undefined
-		this.#selected.current = v
-		this.#appy()
+		this.#override = undefined
+		this.#persisted.current = v
+		this.#apply()
 	}
 
 	get all() {
 		return this.#list
 	}
 
-	setup(forced: string, themes: string[]) {
+	setOverride(v: string | undefined) {
+		this.#override = v && this.#list.includes(v) ? v : undefined
+		this.#apply()
+	}
+
+	clearOverride() {
+		this.setOverride(undefined)
+	}
+
+	setup(transient: string | undefined, themes: string[]) {
 		this.#list = themes
-		this.#forced = themes.find((t) => t === forced)
-		this.#appy()
+		this.setOverride(transient)
 	}
 }
 

@@ -1,20 +1,25 @@
 <script lang="ts">
-	import { usePrint } from '#lib/logic/use-print.svelte'
+	import { PreviewContainer } from '#lib/components/index.ts'
+	import { usePrint } from '#lib/logic/use-print.svelte.js'
 
-	import { Preview } from '#lib/components/index.js'
-	import { setupTheme } from '#lib/state/index.js'
+	import { setupDark, setupTheme } from '#lib/state/index.js'
 	import type { SlideComponent, SlideData } from '#lib/types.js'
 
 	interface Props {
 		data: SlideData
 		slide: SlideComponent
-		exportPath?: string
 	}
 
-	const { data, slide: SlideContent, exportPath }: Props = $props()
+	const { data, slide: Slide }: Props = $props()
 
-	// svelte-ignore state_referenced_locally
-	setupTheme(data)
+	const setupPreview = () => {
+		data.theme ??= 'default'
+		data.dark ??= false
+		setupTheme(data)
+		setupDark(data)
+	}
+
+	setupPreview()
 
 	let viewWidth = $state(0)
 
@@ -27,10 +32,9 @@
 	class="relative h-full w-full overflow-scroll bg-[#242424] transition-all dark:bg-black"
 	bind:clientWidth={viewWidth}
 >
-	<Preview.Container {viewWidth} scale={0.7}>
-		<Preview.Content component={SlideContent} />
-	</Preview.Container>
-	<Preview.Control {exportPath} />
+	<PreviewContainer {viewWidth} scale={0.7}>
+		<Slide page={1} step={999} showAll />
+	</PreviewContainer>
 </main>
 
 <style>

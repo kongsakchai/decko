@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { setupTheme } from '#lib/state/index.js'
-
-	import { Slide } from '#lib/components/index.js'
+	import { SlideContainer, SlideContent, SlideProgress, SlideProvider, SlideToolbar } from '#lib/components/index.js'
+	import { setupDark, setupTheme } from '#lib/state/index.js'
 	import type { SlideComponent, SlideData } from '../types.js'
 
 	interface Props {
@@ -11,10 +10,13 @@
 		height?: number
 	}
 
-	const { data, slide: SlideContent, width = 1280, height = 720 }: Props = $props()
+	const { data, slide, width = 1280, height = 720 }: Props = $props()
 
-	// svelte-ignore state_referenced_locally
-	setupTheme(data)
+	function setupSlide() {
+		setupTheme(data)
+		setupDark(data)
+	}
+	setupSlide()
 
 	let viewWidth = $state(0)
 	let viewHeight = $state(0)
@@ -29,16 +31,12 @@
 	bind:clientWidth={viewWidth}
 	bind:clientHeight={viewHeight}
 >
-	<Slide.Provider {data} {width} {height} {viewWidth} {viewHeight}>
-		<Slide.Container>
-			<Slide.Content component={SlideContent} />
-			<Slide.Progress />
-		</Slide.Container>
+	<SlideProvider {data} {width} {height} {viewWidth} {viewHeight}>
+		<SlideContainer>
+			<SlideContent {slide} />
+			<SlideProgress />
+		</SlideContainer>
 
-		<Slide.Control>
-			<Slide.Navigation />
-			<Slide.ViewControl />
-			<Slide.AppearanceSetting />
-		</Slide.Control>
-	</Slide.Provider>
+		<SlideToolbar />
+	</SlideProvider>
 </main>

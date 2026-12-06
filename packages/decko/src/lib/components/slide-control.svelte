@@ -4,7 +4,7 @@
 	import { ViewContext } from '#lib/context/index.js'
 	import { FullscreenIcon, NormalscreenIcon, ZoomIcon } from '#lib/icons/index.js'
 
-	import Popover from '../popover.svelte'
+	import Popover from './popover.svelte'
 
 	const view = ViewContext.get()
 
@@ -39,7 +39,7 @@
 	<Popover
 		title="zoom"
 		triggerClass="menu-btn rounded-r-sm"
-		contentClass="bg-card/90 text-card-foreground border-border rounded-md border p-2 px-4 bottom-4"
+		contentClass="bg-card text-card-foreground border-border rounded-md border p-2 px-4 bottom-4"
 	>
 		{#snippet trigger()}
 			<ZoomIcon />

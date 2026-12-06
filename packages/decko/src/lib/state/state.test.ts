@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
-import { beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { DarkMode, darkModeState } from './dark.svelte.js'
+import { DarkMode, darkState } from './dark.svelte.js'
 import { PersistedState } from './persisted.svelte.js'
 import { fontScaleState, slideScaleState } from './scale.svelte.js'
 import { Theme, themeState } from './theme.svelte.js'
@@ -198,7 +197,7 @@ describe('state singletons', () => {
 	})
 
 	it('should export singleton instances', () => {
-		expect(darkModeState).toBeInstanceOf(DarkMode)
+		expect(darkState).toBeInstanceOf(DarkMode)
 		expect(themeState).toBeInstanceOf(Theme)
 	})
 

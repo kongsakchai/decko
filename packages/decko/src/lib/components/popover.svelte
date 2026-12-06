@@ -34,7 +34,9 @@
 		display: flex;
 		scale: 100%;
 		opacity: 1;
-		transition: all 400ms cubic-bezier(0.68, -0.55, 0.27, 1.55);
+		transition-property: opacity, scale;
+		transition-duration: 400ms;
+		transition-timing-function: cubic-bezier(0.68, -0.55, 0.27, 1.55);
 
 		&:not(:popover-open) {
 			display: none;

@@ -1,29 +1,24 @@
 <script lang="ts">
 	import { BurgerIcon, ResetIcon } from '#lib/icons/index.js'
-	import { darkModeState, fontScaleState, slideScaleState, themeState } from '#lib/state/index.js'
-	import DarkModeToogle from '../dark-mode-toogle.svelte'
-	import Popover from '../popover.svelte'
-	import ThemeSelector from '../theme-selector.svelte'
+	import { darkState, fontScaleState, slideScaleState, themeState } from '#lib/state/index.ts'
+	import DarkModeToogle from './dark-mode-toogle.svelte'
+	import Popover from './popover.svelte'
+	import ThemeSelector from './theme-selector.svelte'
 </script>
 
 <div class="menu">
-	<DarkModeToogle class="menu-btn rounded-l-sm" toggle={() => darkModeState.toggle()} isDark={darkModeState.isDark} />
+	<DarkModeToogle class="menu-btn rounded-l-sm" toggle={() => darkState.toggle()} isDark={darkState.isDark} />
 
 	<div class=" border-border border-l"></div>
 
-	<ThemeSelector
-		class="menu-btn"
-		bind:theme={themeState.current}
-		themes={themeState.all}
-		isDark={darkModeState.isDark}
-	/>
+	<ThemeSelector class="menu-btn" bind:theme={themeState.current} themes={themeState.all} isDark={darkState.isDark} />
 
 	<div class=" border-border border-l"></div>
 
 	<Popover
 		title="settings"
 		triggerClass="menu-btn rounded-r-sm"
-		contentClass="bottom-4 bg-card/90 text-card-foreground border-border rounded-md border"
+		contentClass="bottom-4 bg-card text-card-foreground border-border rounded-md border"
 	>
 		{#snippet trigger()}
 			<BurgerIcon />

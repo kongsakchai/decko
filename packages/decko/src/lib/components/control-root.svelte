@@ -21,7 +21,8 @@
 		padding: 0.125rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
-		background-color: rgb(from var(--card) r g b / 0.9);
+		background-color: rgb(from var(--card) r g b);
+		/* backdrop-filter: blur(8px); */
 		color: var(--card-foreground);
 		box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 	}

@@ -4,10 +4,10 @@
 	import type { SlideComponent } from '#lib/types.js'
 
 	interface Props {
-		component: SlideComponent
+		slide: SlideComponent
 	}
 
-	const { component: SlideContent }: Props = $props()
+	const { slide: SlideContent }: Props = $props()
 	const slide = SlideContext.get()
 	const view = ViewContext.get()
 </script>
