@@ -53,6 +53,8 @@ export function slideHmrPlugin(ctx: Context): Plugin {
 				console.log(`${bold(blue('[HMR]'))} update ${dim(file)}`)
 				const resolved = ctx.resolvePath(file)
 				if (!resolved) return
+
+				console.log(`${bold(blue('[HMR]'))} update ${dim(file)}`)
 				if (resolved.relative.endsWith('.md')) {
 					return reloadModules(resolved.relative)
 				}

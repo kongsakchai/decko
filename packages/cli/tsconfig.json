@@ -8,5 +8,11 @@
 			"@/*": ["./src/*"]
 		}
 	},
-	"include": ["./src/**/*.ts", "./src/**/*.d.ts", "./src/**/*.svelte"]
+	"include": [
+		"./src/**/*.ts",
+		"./test/**/*.ts",
+		"./src/**/*.d.ts",
+		"./src/**/*.svelte",
+		"test/vite/build-report.test.ts"
+	]
 }
