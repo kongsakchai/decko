@@ -1,15 +1,11 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { IGNORED_DIRS } from './paths.js'
+import { IGNORED_DIRS, toSystemPath, toUrlPath } from './paths.js'
 
 const isHidden = (name: string) => name.startsWith('.')
 
 const isSkippedDir = (name: string) => isHidden(name) || IGNORED_DIRS.has(name)
-
-const toRelativePath = (root: string, dir: string, name: string) => {
-	return path.relative(root, path.join(dir, name)).split(path.sep).join('/')
-}
 
 export function findMarkdowns(root: string) {
 	const markdowns: string[] = []
@@ -24,7 +20,8 @@ export function findMarkdowns(root: string) {
 			}
 
 			if (entry.isFile() && entry.name.endsWith('.md')) {
-				markdowns.push(toRelativePath(root, dir, entry.name))
+				const relative = path.relative(root, path.join(dir, entry.name))
+				markdowns.push(toUrlPath(relative))
 			}
 		}
 	}
@@ -36,5 +33,5 @@ export function findMarkdowns(root: string) {
 export const readMarkdown = (src: string): string | undefined => {
 	if (!src.endsWith('.md')) return undefined
 	if (!existsSync(src)) return undefined
-	return readFileSync(src, { encoding: 'utf-8' })
+	return readFileSync(toSystemPath(src), { encoding: 'utf-8' })
 }

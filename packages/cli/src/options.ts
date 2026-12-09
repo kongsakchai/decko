@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { resolveUser, userCwd } from './paths.ts'
+import { yellow } from './console.ts'
 import { BuildOptions } from './types.ts'
 
 export function resolveBuildMode(single: boolean, isolated: boolean): BuildOptions['buildMode'] {
@@ -11,7 +11,12 @@ export function resolveBuildMode(single: boolean, isolated: boolean): BuildOptio
 
 export function resolveOutDir(root: string, output: string, fallback = 'dist') {
 	const resolved = path.resolve(root, output)
-	// check output is not root and is not parent of root
-	if (resolved !== userCwd && root.startsWith(resolved)) return resolved
-	return resolveUser(fallback)
+	// Ensure the output directory is not the root directory or one of its parent directories.
+	if (resolved !== root && root.startsWith(resolved)) return resolved
+
+	console.warn(
+		yellow('[WARN]'),
+		'Invalid outDir: cannot be the root directory or a parent directory of the root. Falling back to the default output directory.'
+	)
+	return path.resolve(root, fallback)
 }

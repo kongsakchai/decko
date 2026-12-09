@@ -1,6 +1,5 @@
 import { bold, green } from '@/console'
 import { Context } from '@/context'
-import { resolveUser } from '@/paths'
 import { BuildOptions } from '@/types.ts'
 import { buildReport } from '@/vite/build-report'
 import { slideLoaderPlugin } from '@/vite/loaders'
@@ -9,7 +8,8 @@ import { decko } from '@deckomd/decko'
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 
-import { rmSync } from 'node:fs'
+import { existsSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import path from 'node:path'
 import { InlineConfig, build as viteBuild } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
@@ -33,7 +33,7 @@ export async function build(ctx: Context, options: BuildOptions) {
 
 	try {
 		// clear output directory
-		rmSync(options.outDir, { recursive: true })
+		if (existsSync(options.outDir)) await rm(options.outDir, { recursive: true })
 		if (options.buildMode === 'shared') {
 			await buildShared(ctx, includeIndex, markdowns, options)
 		} else {
@@ -69,7 +69,7 @@ async function buildStandalone(ctx: Context, includeIndex: boolean, markdowns: s
 		await viteBuild(
 			createInlineConfig(ctx.withSingle(m), INDEX_ENTRY, {
 				...options,
-				outDir: resolveUser(options.outDir, m)
+				outDir: path.resolve(ctx.root, options.outDir, m)
 			})
 		)
 	}

@@ -4,6 +4,7 @@ import { ExportOptions } from '@/types.js'
 
 import { createPrinter } from '@deckomd/decko/server/printer.js'
 
+import { existsSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -19,7 +20,7 @@ export async function exportPDF(ctx: Context, options: ExportOptions) {
 	const start = performance.now()
 
 	try {
-		await rm(options.outDir!, { recursive: true })
+		if (existsSync(options.outDir)) await rm(options.outDir, { recursive: true })
 		const failed = await exportAll(url, markdowns, options.outDir)
 
 		if (failed.length > 0) {

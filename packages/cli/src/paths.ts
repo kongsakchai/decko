@@ -42,3 +42,11 @@ export const resolveSource = (root: string, src: string): ResolvedPath | undefin
 	}
 	return undefined
 }
+
+export const toSystemPath = (p: string) => {
+	return p.split('/').join(path.sep)
+}
+
+export const toUrlPath = (p: string) => {
+	return p.split(path.sep).join('/')
+}
