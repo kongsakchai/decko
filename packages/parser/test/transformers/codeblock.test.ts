@@ -1,18 +1,15 @@
 import { VFile } from 'vfile'
 import { describe, expect, it } from 'vitest'
 
-import { codeblockTransformer, extractAttributes } from '../../src/transformers/codeblock'
-import { CodeContainer, CodeContext, CodeHighlighter, SlideContext } from '../../src/types'
+import { codeblockTransformer, extractAttributes } from '../../src/transformers/codeblock.js'
+import { CodeContainer, CodeContext, CodeHighlighter, ParserContext } from '../../src/types.js'
 
-function createContext(): SlideContext {
+function createContext(): ParserContext {
 	return {
-		slides: [
-			{ breakIndex: 0, global: {} },
-			{ breakIndex: 1, global: {} }
-		],
+		slides: [{ startAt: 0 }, { startAt: 1 }],
 		style: [],
 		script: [],
-		extra: {}
+		data: {}
 	}
 }
 
@@ -62,7 +59,7 @@ describe('codeblock transformer', () => {
 
 		const container: CodeContainer = async (ctx: CodeContext) => ({
 			type: 'container',
-			data: { hName: 'pre', hProperties: ctx.attrs },
+			data: { hName: 'pre', hProperties: ctx.nodeAttrs },
 			children: []
 		})
 		const highlighter: CodeHighlighter = async (ctx: CodeContext) => ({
@@ -109,6 +106,22 @@ describe('codeblock transformer', () => {
 		await transform(node, new VFile({ context }), () => {})
 
 		expect(node).toEqual({ type: 'code', value: 'const a = 1' })
+	})
+
+	it('should escape braces in inline code', async () => {
+		const context = createContext()
+		const node: any = {
+			type: 'root',
+			children: [{ type: 'inlineCode', value: '{{ .chezmoi.hostname }}' }]
+		}
+
+		const transform = codeblockTransformer()
+		await transform(node, new VFile({ context }), () => {})
+
+		expect(node.children[0]).toEqual({
+			type: 'inlineCode',
+			value: "{'{'}{'{'} .chezmoi.hostname {'}'}{'}'}"
+		})
 	})
 })
 

@@ -3,6 +3,7 @@ import type { Processor } from 'unified'
 
 import { Alert, CodeContainer, CodeHighlighter, Extension, PostExtension } from '../types.js'
 import { alertTransformer } from './alert.js'
+import { attributeBlockTransformer } from './attribute-block.js'
 import { codeblockTransformer } from './codeblock.js'
 import { containerTransformer } from './container.js'
 import { directiveTransformer, parseYAML } from './directive.js'
@@ -27,6 +28,7 @@ export function applyTransformers(
 	options?: TransformOptions
 ) {
 	process.use(pageBreakTransformer)
+	process.use(attributeBlockTransformer)
 	process.use(codeblockTransformer, { highlighter: options?.codeHighlighter, container: options?.codeContainer })
 	process.use(extractScriptTransformer)
 	process.use(directiveTransformer)

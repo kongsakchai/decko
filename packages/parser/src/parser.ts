@@ -9,9 +9,9 @@ import { deckoExtension } from './extensions/index.js'
 import { imageHandler, linkHandler } from './handler/index.js'
 import { svelteExpressionTransformer } from './html/index.js'
 import { PAGE_BREAK_KEY, TransformOptions, applyTransformers, parseYAML } from './transformers/index.js'
-import type { Directive, SlideContext, SlideInfo, SlideResult } from './types.js'
+import type { Directive, ParserContext, SlideInfo, SlideResult } from './types.js'
 
-export interface Options extends TransformOptions {}
+export type Options = TransformOptions
 
 function setupProcessor(options?: Options) {
 	const mdastTransform = unified()
@@ -38,28 +38,28 @@ export function createSlideParser(options?: Options) {
 	const parser = setupProcessor(options)
 
 	async function parse(markdown: string, data?: Directive): Promise<SlideResult> {
-		const context: SlideContext = {
-			slides: [{ breakIndex: 0, global: data }],
+		const context: ParserContext = {
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
-			extra: {}
+			data: {}
 		}
 
 		const parsed = await parser.process({ value: markdown, context })
-		return covertSlideResult(context, parsed.toString())
+		return covertSlideResult(context, parsed.toString(), data)
 	}
 
 	return { parse }
 }
 
-function covertSlideResult(ctx: SlideContext, str: string): SlideResult {
+function covertSlideResult(ctx: ParserContext, str: string, data?: Directive): SlideResult {
 	const slideInfo: SlideInfo[] = str.split(PAGE_BREAK_KEY).map((content, index) => {
 		const slide = ctx.slides[index]
+		data = { ...data, ...slide.global }
 		return {
 			index,
 			content,
-			directive: { ...slide.directive, ...slide.global },
-			title: slide.title
+			directive: { ...structuredClone(data), ...slide.directive }
 		}
 	})
 
@@ -67,7 +67,7 @@ function covertSlideResult(ctx: SlideContext, str: string): SlideResult {
 		slides: slideInfo,
 		script: ctx.script,
 		style: ctx.style,
-		extra: ctx.extra
+		data: ctx.data
 	}
 }
 

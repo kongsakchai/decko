@@ -1,47 +1,80 @@
 import { createContext } from 'svelte'
 
-export interface ViewContext {
-	width: number
-	height: number
-	viewportWidth: number
-	viewportHeight: number
-	zoom: number
-	readonly scale: number
-}
+const [get, set] = createContext<ViewContext>()
 
-class Context implements ViewContext {
-	width = $state<number>(1280)
-	height = $state<number>(720)
-	viewportWidth = $state<number>(1280)
-	viewportHeight = $state<number>(720)
-	zoom = $state<number>(1)
+export class Size {
+	width = $state(0)
+	height = $state(0)
 
-	constructor(source?: Partial<ViewContext>) {
-		this.width = source?.width || 1280
-		this.height = source?.height || 720
-		this.viewportWidth = source?.viewportWidth || 1280
-		this.viewportHeight = source?.viewportHeight || 720
-		this.zoom = source?.zoom || 1
+	constructor(width = 0, height = 0) {
+		this.width = width
+		this.height = height
 	}
 
-	get scale() {
-		if (this.width <= 0 || this.height <= 0 || this.viewportWidth <= 0 || this.viewportHeight <= 0) {
-			return 0
-		}
+	setSize(width = this.width, height = this.height) {
+		this.width = width
+		this.height = height
+	}
 
-		const aspect = this.width / this.height
-		const scaledHeight = this.viewportWidth / aspect
-		const isOverHeight = scaledHeight > this.viewportHeight
-		const finalWidth = isOverHeight ? this.viewportHeight * aspect : this.viewportWidth
+	get aspect() {
+		return this.height > 0 ? this.width / this.height : 0
+	}
 
-		return finalWidth / this.width
+	get isEmpty() {
+		return this.width <= 0 || this.height <= 0
 	}
 }
 
-const [useViewContext, setViewContext] = createContext<ViewContext>()
+export interface ViewContextOptions {
+	viewWidth?: number
+	viewHeight?: number
+	minZoom?: number
+	maxZoom?: number
+}
 
-export { useViewContext }
+export class ViewContext {
+	readonly slide: Size
+	readonly viewport: Size
+	readonly minZoom
+	readonly maxZoom
 
-export function createViewContext(source?: Partial<ViewContext>): ViewContext {
-	return setViewContext(new Context(source))
+	#zoom = $state<number>(1)
+
+	fitScale = $derived.by(() => {
+		if (this.slide.isEmpty || this.viewport.isEmpty) return 0
+		return Math.min(this.viewport.width / this.slide.width, this.viewport.height / this.slide.height)
+	})
+
+	effectiveScale = $derived(this.#zoom * this.fitScale)
+
+	constructor(
+		width: number,
+		height: number,
+		{ viewWidth, viewHeight, minZoom = 1, maxZoom = 3 }: ViewContextOptions = {}
+	) {
+		this.slide = new Size(width, height)
+		this.viewport = new Size(viewWidth ?? width, viewHeight ?? height)
+		this.minZoom = minZoom
+		this.maxZoom = maxZoom
+	}
+
+	static create(width: number, height: number, options?: ViewContextOptions) {
+		return set(new ViewContext(width, height, options))
+	}
+
+	static get() {
+		return get()
+	}
+
+	get zoom() {
+		return this.#zoom
+	}
+
+	set zoom(val: number) {
+		this.#zoom = Math.min(Math.max(val, this.minZoom), this.maxZoom)
+	}
+
+	get isZoomed() {
+		return this.#zoom > this.minZoom
+	}
 }

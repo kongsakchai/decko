@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '@deckomd/decko/decko.css';
+@import '../lib/decko.css';
 
 :root {
 	font-synthesis: none;

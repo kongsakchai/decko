@@ -2,10 +2,7 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
-		"types": ["$app/types", "node"],
-		"paths": {
-			"@deckomd/decko/*": ["./src/lib/*"]
-		}
+		"types": ["$app/types", "node"]
 	},
 	"include": ["src", "vite.config.ts"]
 }

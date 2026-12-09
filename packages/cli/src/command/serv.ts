@@ -1,5 +1,7 @@
-import { createContext } from '@/context'
-import { viteDecko } from '@/vite'
+import { bold, cyan, green } from '@/console.ts'
+import { Context } from '@/context.ts'
+import { ServerOptions } from '@/types.ts'
+import { viteDecko } from '@/vite/index.ts'
 
 import { decko } from '@deckomd/decko'
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte'
@@ -8,13 +10,7 @@ import tailwindcss from '@tailwindcss/vite'
 import type { InlineConfig } from 'vite'
 import { createServer as createViteServer, searchForWorkspaceRoot } from 'vite'
 
-interface Options {
-	port: number
-}
-
-export async function createServer(root: string, options?: Options) {
-	const ctx = createContext(root)
-
+export async function createServer(ctx: Context, options: ServerOptions) {
 	const inlineConfig: InlineConfig = {
 		configFile: false,
 		plugins: [
@@ -28,7 +24,7 @@ export async function createServer(root: string, options?: Options) {
 		server: {
 			port: options?.port,
 			strictPort: options?.port != null,
-			fs: { allow: [searchForWorkspaceRoot(process.cwd()), root] }
+			fs: { allow: [searchForWorkspaceRoot(process.cwd()), ctx.root] }
 		},
 		logLevel: 'error',
 		clearScreen: false
@@ -37,7 +33,9 @@ export async function createServer(root: string, options?: Options) {
 	const server = await createViteServer(inlineConfig)
 	await server.listen()
 
-	const resolved = server.resolvedUrls?.local[0] ?? `http://localhost:${server.config.server.port}`
-	console.log(`[DEV] Start server listened at ${resolved}`)
-	return server
+	const url = server.resolvedUrls?.local[0] ?? `http://localhost:${server.config.server.port}`
+	if (!options?.quiet) {
+		console.log(bold(green('[DEV]')), `Start server listened at ${cyan(url)}`)
+	}
+	return { server, url }
 }

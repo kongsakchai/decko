@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createSlideParser, extractFrontmatter } from '../src/parser'
+import { createSlideParser, extractFrontmatter } from '../src/parser.js'
 
 describe('createSlideParser', () => {
 	it('should parse markdown into a single slide', async () => {
@@ -8,12 +8,12 @@ describe('createSlideParser', () => {
 		const result = await parser.parse('# Hello')
 
 		expect(result.slides).toHaveLength(1)
-		expect(result.slides[0]).toMatchObject({ index: 0, title: undefined })
+		expect(result.slides[0]).toMatchObject({ index: 0 })
 		expect(result.slides[0].content).toContain('<h1>Hello</h1>')
 		expect(result.slides[0].directive).toEqual({})
 		expect(result.script).toEqual([])
 		expect(result.style).toEqual([])
-		expect(result.extra).toEqual({})
+		expect(result.data).toEqual({})
 	})
 
 	it('should split slides by page break', async () => {
@@ -63,6 +63,14 @@ describe('createSlideParser', () => {
 
 		expect(result.slides[0].content).toContain('<p class="mt-auto">Sakchai Paoin </p>')
 		expect(result.slides[0].content).not.toContain('<div>')
+	})
+
+	it('should render a non-last attribute block as escaped svelte text', async () => {
+		const parser = createSlideParser()
+		const result = await parser.parse('Sakchai Paoin @{ .mt-auto }\nparser')
+
+		expect(result.slides[0].content).toContain("<p>Sakchai Paoin @{'{'} .mt-auto {'}'}\nparser</p>")
+		expect(result.slides[0].content).not.toContain('class="mt-auto"')
 	})
 })
 

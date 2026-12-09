@@ -5,14 +5,18 @@ const filterMarkdown = (d: Dirent<string>) => {
 	return d.isFile() && d.name.endsWith('.md')
 }
 
+const toRelativePath = (root: string, d: Dirent<string>) => {
+	return path.relative(root, path.join(d.parentPath, d.name)).split(path.sep).join('/')
+}
+
 const filterNonHiddenFile = (p: string) => {
-	return !p.split(path.sep).some((part) => part.startsWith('.'))
+	return !p.split('/').some((part) => part.startsWith('.'))
 }
 
 export function findMarkdowns(root: string) {
 	return readdirSync(root, { recursive: true, encoding: 'utf-8', withFileTypes: true })
 		.filter(filterMarkdown)
-		.map((e) => e.name)
+		.map((d) => toRelativePath(root, d))
 		.filter(filterNonHiddenFile)
 }
 

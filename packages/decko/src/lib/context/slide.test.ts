@@ -1,7 +1,7 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { SlideContext } from './slide.svelte.js'
-import { Action, createSlideContext } from './slide.svelte.js'
+import { Action, SlideContext as SlideContextClass } from './slide.svelte.js'
 
 const mocks = vi.hoisted(() => ({
 	context: undefined as unknown
@@ -25,10 +25,57 @@ function createSlide() {
 }
 
 function createContext(): SlideContext {
-	return createSlideContext(createSlide())
+	return new SlideContextClass(createSlide())
 }
 
-describe('createSlideContext', () => {
+describe('SlideContext', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals()
+	})
+
+	it('should create and expose the singleton context', () => {
+		const slide = createSlide()
+
+		expect(SlideContextClass.get()).toBeUndefined()
+
+		const ctx = SlideContextClass.create(slide)
+
+		expect(ctx).toMatchObject({ page: 1, step: 0, action: Action.NEXT })
+		expect(SlideContextClass.get()).toBe(ctx)
+	})
+
+	it('should jump to the page in the location hash when present', () => {
+		const hash = { slice: vi.fn(() => '2') }
+		vi.stubGlobal('window', { location: { hash } })
+		vi.stubGlobal('document', {})
+		vi.stubGlobal('navigation', { navigate: vi.fn() })
+
+		const ctx = new SlideContextClass(createSlide())
+
+		expect(ctx.page).toBe(2)
+		expect(hash.slice).toHaveBeenCalledWith(1)
+	})
+
+	it('should stay on page one when the location hash is empty', () => {
+		vi.stubGlobal('window', { location: { hash: '' } })
+		vi.stubGlobal('document', {})
+		vi.stubGlobal('navigation', { navigate: vi.fn() })
+
+		const ctx = new SlideContextClass(createSlide())
+
+		expect(ctx.page).toBe(1)
+	})
+
+	it('should ignore a location hash that is not a number', () => {
+		vi.stubGlobal('window', { location: { hash: '#intro' } })
+		vi.stubGlobal('document', {})
+		vi.stubGlobal('navigation', { navigate: vi.fn() })
+
+		const ctx = new SlideContextClass(createSlide())
+
+		expect(ctx.page).toBe(1)
+	})
+
 	it('should create a context with default values', () => {
 		const ctx = createContext()
 
@@ -37,17 +84,17 @@ describe('createSlideContext', () => {
 		expect(ctx.step).toBe(0)
 		expect(ctx.action).toBe(Action.NEXT)
 		expect(ctx.totalPage).toBe(3)
-		expect(ctx.maxStep).toBe(2)
+		expect(ctx.pageStep()).toBe(2)
 	})
 
 	it('should return the step of a page', () => {
 		const ctx = createContext()
 
-		expect(ctx.getStep()).toBe(2)
-		expect(ctx.getStep(2)).toBe(4)
-		expect(ctx.getStep(3)).toBe(0)
-		expect(ctx.getStep(0)).toBe(0)
-		expect(ctx.getStep(4)).toBe(0)
+		expect(ctx.pageStep()).toBe(2)
+		expect(ctx.pageStep(2)).toBe(4)
+		expect(ctx.pageStep(3)).toBe(0)
+		expect(ctx.pageStep(0)).toBe(0)
+		expect(ctx.pageStep(4)).toBe(0)
 	})
 
 	it('should clamp values and set the action on goto', () => {

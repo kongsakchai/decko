@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { pageContent, scriptContent, styleContent } from './templates.js'
+import { pageContent, scriptContent, styleContent } from './contents.js'
 
 describe('pageContent', () => {
 	it('should create default page content', () => {
 		const content = pageContent('Hello', 1)
 
-		expect(content).toContain('{#if page === 1}')
+		expect(content).toContain('{#if page === 1 || showAll}')
 		expect(content).toContain("class='slide'")
 		expect(content).toContain("layout='default'")
 		expect(content).toContain('Hello')
@@ -52,9 +52,9 @@ describe('styleContent', () => {
 describe('scriptContent', () => {
 	it('should create script content with imports and scripts', () => {
 		const content = scriptContent({
-			data: { title: 'Test', pages: [] },
+			slideData: { title: 'Test', pages: [] },
 			scripts: ['const value = 1'],
-			extra: {},
+			data: {},
 			imports: ["import 'custom.css'"]
 		})
 
@@ -66,9 +66,9 @@ describe('scriptContent', () => {
 
 	it('should initialize copy code when the code feature is used', () => {
 		const content = scriptContent({
-			data: { title: 'Test', pages: [] },
+			slideData: { title: 'Test', pages: [] },
 			scripts: [],
-			extra: { hasCode: true },
+			data: { hasCode: true },
 			imports: []
 		})
 

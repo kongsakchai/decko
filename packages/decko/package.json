@@ -33,10 +33,16 @@
 	},
 	"types": "./dist/index.d.ts",
 	"main": "./dist/index.js",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
-			"import": "./dist/index.js",
+			"import": "./dist/index.js"
+		},
+		"./decko.css": {
+			"import": "./dist/decko.css",
 			"style": "./dist/decko.css"
 		},
 		"./builtin": {
@@ -69,6 +75,10 @@
 		"./themes/*": {
 			"style": "./dist/themes/*",
 			"import": "./dist/themes/*"
+		},
+		"./server/*": {
+			"style": "./dist/server/*",
+			"import": "./dist/server/*"
 		}
 	},
 	"scripts": {
@@ -112,7 +122,9 @@
 		"lz-string": "^1.5.0",
 		"magic-string": "^1.1.0",
 		"pele": "^1.13.0",
-		"shiki": "^4.3.1"
+		"playwright-core": "^1.65.2",
+		"shiki": "^4.3.1",
+		"tailwind-merge": "^3.7.1"
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0"

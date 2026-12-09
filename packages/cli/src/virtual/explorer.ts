@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-import { VirtualContent } from './types'
+import { VirtualContent } from './types.js'
 
 export const EXPLORER_ID = 'decko:explorer.svelte'
 
@@ -8,9 +8,9 @@ export const virtualExplorer: VirtualContent = (ctx) => {
 	const title = path.basename(ctx.root)
 	return [
 		`<script lang="ts">`,
-		`import { Explorer } from '@deckomd/decko/pages'`,
+		`import { ExplorerPage } from '@deckomd/decko/pages'`,
 		`const contents: string[] = ${JSON.stringify(ctx.markdowns())}`,
 		`</script>`,
-		`<Explorer title="${title}" files={contents} />`
+		`<ExplorerPage title="${title}" files={contents} />`
 	].join('\n')
 }

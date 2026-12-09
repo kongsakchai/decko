@@ -1,55 +1,73 @@
 import type { Attribute, Extension } from '@deckomd/parser'
 
-import { asNumber, asString } from '../logic/utils.js'
+import lz from 'lz-string'
+
+import { asNumber, asString, uniqueArray } from '../utils.js'
 
 const STEP_ATTR_PATTERN = /^step-(\d+)(?:-(\d+))?$/
 
-export type Step = [number, StepAction[]]
-
-interface StepAction {
+export interface StepAction {
 	class: string[]
-	action: 'add' | 'remove'
+	active: number
+	inactive?: number
 }
 
-function extractSteps(data: Attribute): { steps: Step[]; maxStep: number } {
-	const steps = new Map<number, StepAction[]>()
-
-	const appendStep = (stepStr: string, classes: string[], action: 'add' | 'remove') => {
-		const step = Number.parseInt(stepStr, 10)
-		if (!steps.has(step)) steps.set(step, [])
-		steps.get(step)!.push({ action, class: classes })
-		return step
-	}
+function extractSteps(data: Attribute): { steps: StepAction[]; maxStep: number } {
+	const steps: StepAction[] = []
 
 	let maxStep = asNumber(data.step) ?? 0
+
+	const hiddenStep: number[] = []
 
 	for (const key in data) {
 		const match = STEP_ATTR_PATTERN.exec(key)
 		if (!match) continue
 
+		const active = Number.parseInt(match[1], 10)
+		const inactive = match[2] ? Number.parseInt(match[2], 10) : undefined
+
 		const classes = asString(data[key])?.split(/\s+/).filter(Boolean)
-		if (!classes || classes.length === 0) continue
+		if (!classes || classes.length === 0) {
+			hiddenStep.push(active)
+			if (inactive) hiddenStep.push(inactive)
+			continue
+		}
 
-		let step = appendStep(match[1], classes, 'add')
-		maxStep = Math.max(maxStep, step)
+		steps.push({
+			class: classes,
+			active,
+			inactive
+		})
 
-		if (!match[2]) continue
-		step = appendStep(match[2], classes, 'remove')
-		maxStep = Math.max(maxStep, step)
+		maxStep = Math.max(maxStep, active, inactive ?? 0)
 	}
 
-	return { steps: [...steps.entries()], maxStep }
+	if (steps.length === 0 && hiddenStep.length > 0) {
+		const list = uniqueArray(hiddenStep).sort()
+		for (let i = 0; i < list.length; i++) {
+			steps.push({
+				class: ['hidden'],
+				active: list[i],
+				inactive: i + 1 < list.length ? list[i + 1] : undefined
+			})
+		}
+	}
+
+	return { steps, maxStep }
 }
 
 export const stepExtension: Extension = (ctx) => {
-	const stepData = extractSteps(ctx.attrs)
+	// set default for overwrite global
+	ctx.currentSlide.directive ??= { step: 0 }
+	ctx.currentSlide.directive.step ??= 0
+
+	const stepData = extractSteps(ctx.nodeAttrs)
+
 	if (stepData.steps.length === 0) return
 
-	ctx.currentSlide.directive ??= {}
 	ctx.currentSlide.directive.step = Math.max(asNumber(ctx.currentSlide.directive?.step, 0), stepData.maxStep)
 
 	const stepEntries = JSON.stringify(stepData.steps)
-	ctx.attrs.svelteExpression ??= []
-	const exp = ctx.attrs.svelteExpression as string[]
-	exp.push(`{@attach stepper(page,${stepEntries})}`)
+	const step = `{stepClass('${lz.compressToBase64(stepEntries)}',step)}`
+	ctx.nodeAttrs.class = [ctx.nodeAttrs.class, step].filter(Boolean).join(' ')
 }

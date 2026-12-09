@@ -1,16 +1,17 @@
 import { VFile } from 'vfile'
 import { describe, expect, it } from 'vitest'
 
-import { extractScriptTransformer } from '../../src/transformers/script'
-import { SlideContext } from '../../src/types'
+import { extractScriptTransformer } from '../../src/transformers/script.js'
+import { ParserContext } from '../../src/types.js'
 
 describe('script transformer', () => {
 	it('should extract script, style', async () => {
-		const context: SlideContext = {
-			slides: [{ breakIndex: 0, global: {} }],
+		const context: ParserContext = {
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
-			extra: {}
+			global: {},
+			data: {}
 		}
 		const node = {
 			type: 'root',
@@ -47,11 +48,12 @@ describe('script transformer', () => {
 	})
 
 	it('should have no script when no parent', async () => {
-		const context: SlideContext = {
-			slides: [{ breakIndex: 0, global: {} }],
+		const context: ParserContext = {
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
-			extra: {}
+			global: {},
+			data: {}
 		}
 		const node = {
 			type: 'html',

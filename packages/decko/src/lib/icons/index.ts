@@ -1,6 +1,7 @@
 export { default as ArrowLeftIcon } from './arrow-left-icon.svelte'
 export { default as ArrowRightIcon } from './arrow-right-icon.svelte'
 export { default as BurgerIcon } from './burger-icon.svelte'
+export { default as DownloadIcon } from './download-icon.svelte'
 export { default as FullscreenIcon } from './fullscreen-icon.svelte'
 export { default as MoonIcon } from './moon-icon.svelte'
 export { default as NormalscreenIcon } from './normalscreen-icon.svelte'

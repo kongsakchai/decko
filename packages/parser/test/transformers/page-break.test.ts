@@ -1,16 +1,17 @@
 import { VFile } from 'vfile'
 import { describe, expect, it } from 'vitest'
 
-import { PAGE_BREAK_KEY, pageBreakTransformer } from '../../src/transformers/page-break'
-import { SlideContext } from '../../src/types'
+import { PAGE_BREAK_KEY, pageBreakTransformer } from '../../src/transformers/page-break.js'
+import { ParserContext } from '../../src/types.js'
 
 describe('page break transformer', () => {
 	it('should split slides by thematic break', async () => {
-		const context: SlideContext = {
-			slides: [{ breakIndex: 0, global: { theme: 'dark' } }],
+		const context: ParserContext = {
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
-			extra: {}
+			global: {},
+			data: {}
 		}
 		const node: any = {
 			type: 'root',
@@ -28,10 +29,10 @@ describe('page break transformer', () => {
 		await transform(node, vfile, () => {})
 
 		expect(context.slides).toHaveLength(2)
-		expect(context.slides[1]).toMatchObject({ breakIndex: 1, global: { theme: 'dark' } })
+		expect(context.slides[1]).toEqual({ startAt: 1 })
 
 		expect(node.children).toHaveLength(4)
-		expect(node.children[1]).toEqual({ type: 'text', value: PAGE_BREAK_KEY })
+		expect(node.children[1]).toEqual({ type: 'text', value: PAGE_BREAK_KEY, indexGroup: 1 })
 
 		expect(node.children[0]).toMatchObject({ indexGroup: 0 })
 		expect(node.children[2]).toMatchObject({ indexGroup: 1 })
@@ -40,11 +41,11 @@ describe('page break transformer', () => {
 	})
 
 	it('should not create slide when tree has no thematic break', async () => {
-		const context: SlideContext = {
-			slides: [{ breakIndex: 0, global: {} }],
+		const context: ParserContext = {
+			slides: [{ startAt: 0 }],
 			style: [],
 			script: [],
-			extra: {}
+			data: {}
 		}
 		const node = {
 			type: 'root',

@@ -1,6 +1,6 @@
 import { isBrowser } from './events.js'
 
-export function initCopyCode() {
+export function registerCopyCode() {
 	if (!isBrowser()) return
 	window.copyCode = (e: Event) => {
 		const button = e.currentTarget as HTMLButtonElement

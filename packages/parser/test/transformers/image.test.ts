@@ -1,15 +1,16 @@
 import { VFile } from 'vfile'
 import { describe, expect, it } from 'vitest'
 
-import { imageTransformer } from '../../src/transformers/image'
-import { SlideContext } from '../../src/types'
+import { imageTransformer } from '../../src/transformers/image.js'
+import { ParserContext } from '../../src/types.js'
 
-function createContext(): SlideContext {
+function createContext(): ParserContext {
 	return {
-		slides: [{ breakIndex: 0, global: {} }],
+		slides: [{ startAt: 0 }],
 		style: [],
 		script: [],
-		extra: {}
+		global: {},
+		data: {}
 	}
 }
 

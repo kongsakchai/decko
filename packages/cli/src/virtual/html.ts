@@ -1,12 +1,16 @@
-import { EXPLORER_ID } from './explorer'
-import { createSlideModuleId } from './slide'
-import { VirtualContent } from './types'
+import { EXPLORER_ID } from './explorer.js'
+import { createPrintModuleId } from './print.js'
+import { createSlideModuleId } from './slide.js'
+import { VirtualContent } from './types.js'
 
 export const HTML_SUFFIX = '/index.html'
 
 export const virtualEntryHTML: VirtualContent = (ctx) => {
 	let module = ctx.single ?? ctx.data?.module
-	if (module?.endsWith('.md')) {
+
+	if (module?.endsWith('/print')) {
+		module = createPrintModuleId(module.replace(/\/print$/, ''))
+	} else if (module?.endsWith('.md')) {
 		module = createSlideModuleId(module)
 	} else {
 		module = EXPLORER_ID

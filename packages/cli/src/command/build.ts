@@ -1,5 +1,7 @@
-import { Context, createContext } from '@/context'
+import { bold, green } from '@/console'
+import { Context } from '@/context'
 import { resolveUser } from '@/paths'
+import { BuildOptions } from '@/types.ts'
 import { buildReport } from '@/vite/build-report'
 import { slideLoaderPlugin } from '@/vite/loaders'
 
@@ -19,143 +21,98 @@ const CSS_FILE_NAMES = 'assets/styles-[hash][extname]'
 const INDEX_HTML = 'index.html'
 
 const INDEX_ENTRY = { index: INDEX_HTML }
+const LOG_HEAD = bold(green('[BUILD]'))
 
-type BuildMode = 'shared' | 'isolated' | 'single-file'
+export async function build(ctx: Context, options: BuildOptions) {
+	const markdowns = ctx.single ? [] : ctx.markdowns()
+	const includeIndex = ctx.single != null || options.includeIndex
 
-interface Options {
-	outDir: string
-	index: boolean
-	isolated: boolean
-	single: boolean
-	embed: boolean
-}
-
-interface ResolvedOptions {
-	ctx: Context
-	outDir: string
-	withIndex: boolean
-	mode: BuildMode
-	markdowns: string[]
-}
-
-export async function build(src: string, options: Options) {
-	const resolvedOptions = resolveOptions(src, options)
-
-	console.log(`[BUILD] mode ${resolvedOptions.mode}`)
-	console.log('[BUILD] Building...')
+	console.log(LOG_HEAD, `mode ${options.buildMode}`)
+	console.log(LOG_HEAD, `Building...`)
 	const start = performance.now()
 
 	try {
-		await runBuilds(resolvedOptions)
+		// clear output directory
+		rmSync(options.outDir, { recursive: true })
+		if (options.buildMode === 'shared') {
+			await buildShared(ctx, includeIndex, markdowns, options)
+		} else {
+			await buildStandalone(ctx, includeIndex, markdowns, options)
+		}
+
 		const seconds = ((performance.now() - start) / 1000).toFixed(2)
-		console.log(`\n[BUILD] Done in ${seconds}s`)
+		console.log('\n', LOG_HEAD, `Done in ${seconds}s`)
 	} catch (e) {
-		console.error('[BUILD] Failed:', e)
+		console.error(LOG_HEAD, e)
 		process.exitCode = 1
 	}
 }
 
-function resolveMode(options: Options): BuildMode {
-	if (options.single) return 'single-file'
-	if (options.isolated) return 'isolated'
-	return 'shared'
-}
-
-function resolveOptions(src: string, options: Options): ResolvedOptions {
-	const ctx = createContext(src)
-	const markdowns = ctx.markdowns()
-
-	if (markdowns.length === 0) {
-		throw new Error('markdown file not found!')
-	}
-
-	return {
-		ctx,
-		mode: resolveMode(options),
-		outDir: resolveUser(options.outDir),
-		withIndex: ctx.single != null || options.index,
-		markdowns: ctx.single ? [] : markdowns
-	}
-}
-
-async function runBuilds(options: ResolvedOptions) {
-	// clear output directory
-	rmSync(options.outDir, { force: true, recursive: true })
-
-	if (options.mode === 'shared') return await buildShared(options)
-	return await buildStandalone(options)
-}
-
-async function buildShared(options: ResolvedOptions) {
+async function buildShared(ctx: Context, includeIndex: boolean, markdowns: string[], options: BuildOptions) {
 	const input = {
-		...(options.withIndex && INDEX_ENTRY),
-		...Object.fromEntries(options.markdowns.map(markdownEntry))
+		...(includeIndex && INDEX_ENTRY),
+		...Object.fromEntries(
+			markdowns.map((m) => {
+				return [path.join(m, 'index'), path.join(m, INDEX_HTML)]
+			})
+		)
 	}
-	await viteBuild(createInlineConfig(input, options))
+	await viteBuild(createInlineConfig(ctx, input, options))
 }
 
-async function buildStandalone(options: ResolvedOptions) {
-	if (options.withIndex) {
-		await viteBuild(createInlineConfig(INDEX_ENTRY, options))
+async function buildStandalone(ctx: Context, includeIndex: boolean, markdowns: string[], options: BuildOptions) {
+	if (includeIndex) {
+		await viteBuild(createInlineConfig(ctx, INDEX_ENTRY, options))
 	}
 
-	for (const m of options.markdowns) {
+	for (const m of markdowns) {
 		await viteBuild(
-			createInlineConfig(INDEX_ENTRY, {
+			createInlineConfig(ctx.withSingle(m), INDEX_ENTRY, {
 				...options,
-				ctx: options.ctx.withSingle(m),
 				outDir: resolveUser(options.outDir, m)
 			})
 		)
 	}
 }
 
-function markdownEntry(markdown: string): [string, string] {
-	return [path.posix.join(markdown, 'index'), path.join(markdown, INDEX_HTML)]
-}
-
-function createInlineConfig(input: Record<string, string>, { outDir, mode, ctx }: ResolvedOptions): InlineConfig {
-	const split = mode !== 'single-file'
+function createInlineConfig(ctx: Context, input: Record<string, string>, options: BuildOptions): InlineConfig {
+	const { buildMode, outDir } = options
+	const codeSplit = buildMode !== 'single-file'
 
 	const config: InlineConfig = {
 		configFile: false,
-		plugins: createPlugins(mode, ctx),
-		base: mode === 'isolated' ? './' : '/',
+		plugins: [
+			buildReport(),
+			slideLoaderPlugin(ctx),
+			tailwindcss(),
+			svelte({
+				extensions: ['.svelte', '.md'],
+				preprocess: [decko({ extension: '.md' }), vitePreprocess()]
+			}),
+			buildMode === 'single-file' &&
+				viteSingleFile({ useRecommendedBuildConfig: false, removeViteModuleLoader: true })
+		],
+		base: buildMode === 'isolated' ? './' : '/',
 		logLevel: 'error',
 		build: {
 			outDir,
 			emptyOutDir: false,
-			cssCodeSplit: split,
+			cssCodeSplit: codeSplit,
 			assetsInlineLimit: 0,
 			reportCompressedSize: false,
 			rolldownOptions: {
 				input,
 				output: {
-					codeSplitting: split,
+					codeSplitting: codeSplit,
 					entryFileNames: ENTRY_FILE_NAMES,
 					chunkFileNames: CHUNK_FILE_NAMES,
-					assetFileNames
+					assetFileNames: ({ names }: { names: string[] }) => {
+						return names[0].endsWith('.css') ? CSS_FILE_NAMES : ASSETS_FILE_NAMES
+					}
 				}
 			}
 		}
 	}
 
 	return config
-}
-
-function createPlugins(mode: BuildMode, ctx: Context) {
-	return [
-		buildReport(),
-		slideLoaderPlugin(ctx),
-		tailwindcss(),
-		svelte({
-			extensions: ['.svelte', '.md'],
-			preprocess: [decko({ extension: '.md' }), vitePreprocess()]
-		}),
-		mode === 'single-file' && viteSingleFile({ useRecommendedBuildConfig: false, removeViteModuleLoader: true })
-	]
-}
-
-function assetFileNames({ names }: { names: string[] }): string {
-	return names[0].endsWith('.css') ? CSS_FILE_NAMES : ASSETS_FILE_NAMES
 }

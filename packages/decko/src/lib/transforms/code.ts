@@ -15,7 +15,7 @@ import { render } from 'pele'
 import { type SpecialLanguage, createHighlighter } from 'shiki'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
-import { asString } from '../logic/utils.js'
+import { asString } from '../utils.js'
 
 export const CODE_SPLIT_REGEX = /^>>>>>$/gm
 
@@ -44,13 +44,13 @@ const highlighter = await createHighlighter({
 
 export const codeContainer: CodeContainer = async (ctx) => {
 	if (ctx.lang === 'mermaid') {
-		ctx.attrs.class = asString(ctx.attrs.class, '').replace('language-mermaid', '')
+		ctx.nodeAttrs.class = asString(ctx.nodeAttrs.class, '').replace('language-mermaid', '')
 
 		return {
 			type: 'container',
 			data: {
 				hName: 'div',
-				hProperties: ctx.attrs,
+				hProperties: ctx.nodeAttrs,
 				hChildren: []
 			},
 			children: []
@@ -61,11 +61,11 @@ export const codeContainer: CodeContainer = async (ctx) => {
 		type: 'container',
 		data: {
 			hName: 'div',
-			hProperties: ctx.attrs,
+			hProperties: ctx.nodeAttrs,
 			hChildren: [
 				{
 					type: 'raw',
-					value: `<button title="copy code button" class="copy" onclick={()=>window.copyCode()}></button>`
+					value: `<button title="copy code button" class="copy" onclick={window.copyCode}></button>`
 				},
 				{ type: 'raw', value: `<span class="lang">${ctx.lang}</span>` }
 			]
@@ -93,8 +93,9 @@ export const codeHighlighter: CodeHighlighter = async (ctx) => {
 		ctx.lang = 'plaintext'
 	}
 
-	ctx.slideCtx.extra.hasCode = true
-	if (ctx.attrs.step == null) {
+	ctx.parser.data.hasCode = true
+
+	if (ctx.nodeAttrs.stepCode == null) {
 		return highlighter.codeToHast(ctx.code, {
 			lang: ctx.lang,
 			meta: {
@@ -122,14 +123,19 @@ export const codeHighlighter: CodeHighlighter = async (ctx) => {
 	const codeSteps = ctx.code.split(CODE_SPLIT_REGEX)
 	const codeTokenInfo = JSON.stringify(codeSteps.map((code) => magicMove.commit(code.trim()).current))
 
-	const start = Number.parseInt(asString(ctx.attrs.at, '0'), 10) || 0
+	const start = Number.parseInt(asString(ctx.nodeAttrs.at, '0'), 10) || 0
 	ctx.slide.directive ??= {}
 	ctx.slide.directive.step = start + codeSteps.length - 1
 
 	return {
 		type: 'element',
 		tagName: 'CodeStepBlock',
-		properties: { code: lz.compressToBase64(codeTokenInfo), start: start },
+		properties: {
+			code: lz.compressToBase64(codeTokenInfo),
+			start: start,
+			step: '{step}',
+			globalScale: '{slideScale}'
+		},
 		children: []
 	}
 }

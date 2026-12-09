@@ -1,5 +1,4 @@
 import { ok as assert } from 'devlop'
-import { Properties } from 'hast'
 import type { CompileContext, Extension as FromMarkdownExtension } from 'mdast-util-from-markdown'
 import { markdownLineEnding } from 'micromark-util-character'
 import { codes } from 'micromark-util-symbol'
@@ -65,20 +64,10 @@ function enterAttributeBlock(this: CompileContext, token: Token) {
 function exitAttributeBlock(this: CompileContext, token: Token) {
 	const node = this.stack.at(-1)
 	assert(node?.type === 'attributeBlock', 'expected `attributeBlock` on stack')
+	node.value = this.sliceSerialize(token)
 	node.attr = this.data.attr
 
-	const parent = this.stack.at(-2) as { data?: { hProperties: Properties }; children?: unknown[] } | undefined
-	assert(parent != null, 'expected `parent` on stack')
-	parent.data ??= { hProperties: {} }
-	parent.data.hProperties = {
-		...parent.data.hProperties,
-		...this.data.attr
-	}
-
 	this.exit(token)
-
-	const index = parent.children?.indexOf(node) ?? -1
-	if (index !== -1) parent.children?.splice(index, 1)
 }
 
 export const attributeBlockFromMarkdown: FromMarkdownExtension = {

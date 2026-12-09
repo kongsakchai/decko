@@ -52,20 +52,20 @@ vi.mock('lz-string', () => ({
 vi.mock('pele', () => ({ render: mocks.render }))
 
 function createContext(overrides: Partial<CodeContext> = {}): CodeContext {
-	const slideCtx: CodeContext['slideCtx'] = {
-		slides: [{ breakIndex: 0, global: {} }],
+	const parser: CodeContext['parser'] = {
+		slides: [{ startAt: 0 }],
 		style: [],
 		script: [],
-		extra: {}
+		data: {}
 	}
 
 	return {
 		lang: 'javascript',
 		code: 'const a = 1',
 		meta: '',
-		attrs: {},
-		slideCtx,
-		slide: slideCtx.slides[0],
+		nodeAttrs: {},
+		parser,
+		slide: parser.slides[0],
 		...overrides
 	}
 }
@@ -73,7 +73,7 @@ function createContext(overrides: Partial<CodeContext> = {}): CodeContext {
 describe('codeContainer', () => {
 	it('should create a mermaid container', async () => {
 		const attrs = { class: 'language-mermaid extra' }
-		const result: any = await codeContainer(createContext({ lang: 'mermaid', attrs }))
+		const result: any = await codeContainer(createContext({ lang: 'mermaid', nodeAttrs: attrs }))
 
 		expect(attrs.class).toBe(' extra')
 		expect(result).toEqual({
@@ -88,7 +88,7 @@ describe('codeContainer', () => {
 			class: 'language-mermaid',
 			svelteExpression: ['existing']
 		}
-		await codeContainer(createContext({ lang: 'mermaid', attrs }))
+		await codeContainer(createContext({ lang: 'mermaid', nodeAttrs: attrs }))
 
 		expect(attrs.class).toBe('')
 		expect(attrs.svelteExpression).toEqual(['existing'])
@@ -96,7 +96,7 @@ describe('codeContainer', () => {
 
 	it('should create a code container', async () => {
 		const attrs = { class: 'language-js' }
-		const result: any = await codeContainer(createContext({ lang: 'js', attrs }))
+		const result: any = await codeContainer(createContext({ lang: 'js', nodeAttrs: attrs }))
 
 		expect(result.data.hProperties).toBe(attrs)
 		expect(result.data.hChildren[0].value).toContain('copy code button')
@@ -142,7 +142,7 @@ describe('codeHighlighter', () => {
 				themes: { light: 'github-light', dark: 'github-dark' }
 			})
 		)
-		expect(ctx.slideCtx.extra.hasCode).toBe(true)
+		expect(ctx.parser.data.hasCode).toBe(true)
 	})
 
 	it('should load an unloaded language', async () => {
@@ -176,7 +176,7 @@ describe('codeHighlighter', () => {
 		const ctx = createContext({
 			lang: 'javascript',
 			code: 'line1\n>>>>>\nline2',
-			attrs: { step: '1', at: '2' }
+			nodeAttrs: { codeStep: 1, step: '1', at: '2' }
 		})
 
 		const result = await codeHighlighter(ctx)
@@ -189,13 +189,13 @@ describe('codeHighlighter', () => {
 		expect(result).toEqual({
 			type: 'element',
 			tagName: 'CodeStepBlock',
-			properties: { code: 'compressed', start: 2 },
+			properties: { code: 'compressed', start: 2, step: '{step}', globalScale: '{slideScale}' },
 			children: []
 		})
 	})
 
 	it('should default the magic move start to zero', async () => {
-		const ctx = createContext({ code: 'line1', attrs: { step: '1' } })
+		const ctx = createContext({ code: 'line1', nodeAttrs: { codeStep: 1, step: '1' } })
 
 		const result: any = await codeHighlighter(ctx)
 
@@ -204,7 +204,7 @@ describe('codeHighlighter', () => {
 	})
 
 	it('should ignore an invalid at attribute', async () => {
-		const ctx = createContext({ code: 'line1', attrs: { step: '1', at: 'abc' } })
+		const ctx = createContext({ code: 'line1', nodeAttrs: { codeStep: 1, step: '1', at: 'abc' } })
 
 		const result: any = await codeHighlighter(ctx)
 

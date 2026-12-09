@@ -1,3 +1,4 @@
+import { blue, bold, dim } from '@/console'
 import { Context } from '@/context'
 import { EXPLORER_ID } from '@/virtual/explorer'
 import { STYLE_ID } from '@/virtual/styles'
@@ -51,6 +52,8 @@ export function slideHmrPlugin(ctx: Context): Plugin {
 			server.watcher.on('change', (file) => {
 				const resolved = ctx.resolvePath(file)
 				if (!resolved) return
+
+				console.log(`${bold(blue('[HMR]'))} update ${dim(file)}`)
 				if (resolved.relative.endsWith('.md')) {
 					return reloadModules(resolved.relative)
 				}
@@ -59,7 +62,10 @@ export function slideHmrPlugin(ctx: Context): Plugin {
 			})
 			server.watcher.on('add', (file) => {
 				const resolved = ctx.resolvePath(file)
-				if (resolved?.relative.endsWith('.md')) {
+				if (!resolved) return
+
+				console.log(`${bold(blue('[HMR]'))} add ${dim(file)}`)
+				if (resolved.relative.endsWith('.md')) {
 					return reloadModules(resolved.relative, EXPLORER_ID, STYLE_ID)
 				}
 
@@ -69,6 +75,7 @@ export function slideHmrPlugin(ctx: Context): Plugin {
 				const resolved = ctx.resolvePath(file)
 				if (!resolved) return
 
+				console.log(`${bold(blue('[HMR]'))} unlink ${dim(file)}`)
 				if (resolved.relative.endsWith('.md')) {
 					return reloadFull()
 				}

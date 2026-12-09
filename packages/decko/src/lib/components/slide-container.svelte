@@ -1,48 +1,53 @@
 <script lang="ts">
+	import { twMerge } from 'tailwind-merge'
+
+	import { ViewContext } from '#lib/context/index.js'
+	import { useSlideZoom } from '#lib/logic/use-zoom.svelte.js'
+	import { fontScaleState, slideScaleState } from '#lib/state/index.js'
+
 	import type { Snippet } from 'svelte'
 
-	import { useSlideContext, useViewContext } from '../context/index.js'
-	import { asNumber } from '../logic/utils.js'
-	import { appearance } from '../state/appearance.svelte.js'
-
 	interface Props {
-		outside?: Snippet
-		children: Snippet
+		children?: Snippet
+		class?: string
 	}
 
-	let { children, outside }: Props = $props()
+	let { children, class: className }: Props = $props()
 
-	const viewContext = useViewContext()
-	const slideContext = useSlideContext()
+	const view = ViewContext.get()
+
+	const zoom = useSlideZoom(view)
 </script>
 
-<section
-	class="relative h-full w-full content-center overflow-hidden bg-[#242424] transition-all dark:bg-black"
-	bind:clientWidth={viewContext.viewportWidth}
-	bind:clientHeight={viewContext.viewportHeight}
+<div
+	id="slide-container"
+	class={twMerge('relative inset-1/2 -translate-1/2 overflow-hidden', className)}
+	class:rounded-xl={slideScaleState.current < 1}
+	style:--font-scale={fontScaleState.current}
+	style:width="{view.slide.width}px"
+	style:height="{view.slide.height}px"
+	style:scale={view.fitScale * slideScaleState.current}
+	{@attach zoom.attachment}
 >
-	<section
-		id="slide-container"
-		class="bg-background absolute top-1/2 left-1/2 flex overflow-hidden"
-		class:select-none={viewContext.zoom > 1}
-		class:rounded-xl={appearance.slideScale < 1}
-		style:font-size="{appearance.fontScale * asNumber(slideContext.slide.fontSize, 16)}px"
-		style:width="{viewContext.width}px"
-		style:height="{viewContext.height}px"
-		style:translate="-50% -50%"
-		style:scale={viewContext.scale * appearance.slideScale}
+	<div
+		id="slide-zoom-layer"
+		class="bg-background relative grid h-full w-full"
+		style:scale={view.zoom}
+		class:select-none={view.isZoomed}
+		style:translate="{zoom.translateX}px {zoom.translateY}px"
 	>
-		{@render children()}
-	</section>
-
-	{@render outside?.()}
-</section>
+		{@render children?.()}
+	</div>
+</div>
 
 <style lang="postcss">
 	#slide-container {
-		transform: translate(-50%, -50%) scale(var(--slide-scale));
 		transition:
 			background 300ms ease-in-out,
 			color 300ms ease-in-out;
+	}
+
+	#slide-container :global(section.slide) {
+		grid-area: 1/1;
 	}
 </style>

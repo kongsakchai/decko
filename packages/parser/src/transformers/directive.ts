@@ -3,13 +3,13 @@ import type { Transformer } from 'unified'
 import { visit } from 'unist-util-visit'
 import YAML from 'yaml'
 
-import { Directive, SlideContext } from '../types.js'
+import { Directive, ParserContext } from '../types.js'
 
 const DIRECTIVE_REGEX = /^<!--(global\s)?([\s\S]*)-->$/
 
 export function directiveTransformer(): Transformer {
 	return (tree, vfile) => {
-		const ctx = vfile.context as SlideContext
+		const ctx = vfile.context as ParserContext
 
 		visit(tree as Root, 'html', (node, index, parent) => {
 			if (typeof index !== 'number' || !parent || parent !== tree) return

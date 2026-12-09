@@ -1,8 +1,6 @@
-import 'mdast'
-import 'mdast-util-from-markdown'
-import 'micromark-util-types'
-
-import { Attribute, SlideContext } from './types'
+// import 'mdast-util-from-markdown'
+// import 'micromark-util-types'
+import { Attribute, ParserContext } from './types.js'
 
 declare module 'micromark-util-types' {
 	interface TokenTypeMap {
@@ -74,7 +72,7 @@ declare module 'mdast' {
 		}
 		attributeBlock: Node & {
 			type: 'attributeBlock'
-			value: ''
+			value: string
 			attr: Attribute
 		}
 		container: Node & {
@@ -84,9 +82,6 @@ declare module 'mdast' {
 				hName: string
 				hProperties: Attribute
 			}
-		}
-		image: Node & {
-			processed: boolean
 		}
 	}
 
@@ -107,6 +102,6 @@ declare module 'mdast-util-from-markdown' {
 
 declare module 'vfile' {
 	interface VFile {
-		context: SlideContext
+		context: ParserContext
 	}
 }
