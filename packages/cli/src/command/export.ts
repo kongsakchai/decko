@@ -12,7 +12,7 @@ import { createServer } from './serv.js'
 
 const LOG_HEAD = bold(green('[PDF]'))
 
-export async function exportPDF(ctx: Context, options: ExportOptions) {
+export async function exportSlides(ctx: Context, options: ExportOptions) {
 	const { server, url } = await createServer(ctx, { quiet: true })
 	const markdowns = ctx.single ? [ctx.single] : ctx.markdowns()
 
@@ -21,7 +21,7 @@ export async function exportPDF(ctx: Context, options: ExportOptions) {
 
 	try {
 		if (existsSync(options.outDir)) await rm(options.outDir, { recursive: true })
-		const failed = await exportAll(url, markdowns, options.outDir)
+		const failed = await prints(url, markdowns, options.outDir)
 
 		if (failed.length > 0) {
 			console.error(
@@ -39,7 +39,7 @@ export async function exportPDF(ctx: Context, options: ExportOptions) {
 	}
 }
 
-async function exportAll(baseUrl: string, targets: string[], output: string) {
+async function prints(baseUrl: string, targets: string[], output: string) {
 	const printer = await createPrinter()
 	const failed: string[] = []
 

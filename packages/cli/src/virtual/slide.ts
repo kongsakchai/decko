@@ -6,7 +6,7 @@ export const SLIDE_PREFIX = 'decko:slide/'
 export const SLIDE_SUFFIX = '.svelte'
 
 export function createSlideModuleId(id: string) {
-	return path.join(SLIDE_PREFIX, id + SLIDE_SUFFIX)
+	return path.posix.join(SLIDE_PREFIX, id + SLIDE_SUFFIX)
 }
 
 export const virtualSlide: VirtualContent = (ctx) => {

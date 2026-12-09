@@ -6,7 +6,7 @@ export const PRINT_PREFIX = 'decko:print/'
 export const PRINT_SUFFIX = '.svelte'
 
 export function createPrintModuleId(id: string) {
-	return path.join(PRINT_PREFIX, id + PRINT_SUFFIX)
+	return path.posix.join(PRINT_PREFIX, id + PRINT_SUFFIX)
 }
 
 export const virtualPrint: VirtualContent = (ctx) => {

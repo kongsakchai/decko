@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { IGNORED_DIRS, toSystemPath, toUrlPath } from './paths.js'
+import { IGNORED_DIRS, toPosixPath, toSystemPath } from './paths.js'
 
 const isHidden = (name: string) => name.startsWith('.')
 
@@ -21,7 +21,7 @@ export function findMarkdowns(root: string) {
 
 			if (entry.isFile() && entry.name.endsWith('.md')) {
 				const relative = path.relative(root, path.join(dir, entry.name))
-				markdowns.push(toUrlPath(relative))
+				markdowns.push(toPosixPath(relative))
 			}
 		}
 	}

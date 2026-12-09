@@ -2,12 +2,10 @@ import { createPrinter } from '#lib/server/printer.js'
 
 import { type RequestHandler, error } from '@sveltejs/kit'
 
-import path from 'node:path'
-
 export const GET: RequestHandler = async ({ url }) => {
 	const printer = await createPrinter()
 
-	const res = await printer.print(path.join(url.origin, 'print'))
+	const res = await printer.print(new URL('/print', url.origin).href)
 	await printer.close()
 
 	console.log('success')

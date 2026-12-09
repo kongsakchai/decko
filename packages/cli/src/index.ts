@@ -2,7 +2,7 @@ import { Command } from 'commander'
 import * as readline from 'node:readline'
 
 import { build } from './command/build.js'
-import { exportPDF } from './command/export.js'
+import { exportSlides } from './command/export.js'
 import { createServer } from './command/serv.js'
 import { bold, dim } from './console.js'
 import { version } from './const.js'
@@ -65,7 +65,7 @@ program
 	.action((src, options) =>
 		run(async () => {
 			const ctx = createContext(src, true)
-			await exportPDF(ctx, {
+			await exportSlides(ctx, {
 				outDir: resolveOutDir(ctx.root, options.outDir, 'dist_pdf')
 			})
 		})

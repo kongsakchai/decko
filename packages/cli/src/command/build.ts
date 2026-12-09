@@ -53,7 +53,7 @@ async function buildShared(ctx: Context, includeIndex: boolean, markdowns: strin
 		...(includeIndex && INDEX_ENTRY),
 		...Object.fromEntries(
 			markdowns.map((m) => {
-				return [path.join(m, 'index'), path.join(m, INDEX_HTML)]
+				return [path.posix.join(m, 'index'), path.posix.join(m, INDEX_HTML)]
 			})
 		)
 	}
