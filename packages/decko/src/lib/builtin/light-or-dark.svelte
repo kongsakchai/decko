@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { darkState } from '#lib/state/index.ts'
+	import { darkState } from '#lib/state/index.js'
 	import type { Snippet } from 'svelte'
 	interface Props {
 		light: Snippet

@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const IGNORED_DIRS = new Set(['node_modules', 'dist', 'coverage', 'out', 'dist_pdf'])
+export const IGNORED_DIRS = new Set(['node_modules', 'dist', 'coverage', 'out', 'dist_pdf'])
 
 export interface ResolvedPath {
 	absolute: string

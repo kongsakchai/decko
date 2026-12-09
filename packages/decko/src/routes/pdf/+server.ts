@@ -1,4 +1,4 @@
-import { createPrinter } from '#lib/server/printer.ts'
+import { createPrinter } from '#lib/server/printer.js'
 
 import { type RequestHandler, error } from '@sveltejs/kit'
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SlidePage } from '#lib/pages'
+	import { SlidePage } from '#lib/pages/index.js'
 
 	import Slide, { data } from '../example/example.svelte.md'
 </script>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { BurgerIcon, ResetIcon } from '#lib/icons/index.js'
-	import { darkState, fontScaleState, slideScaleState, themeState } from '#lib/state/index.ts'
+	import { darkState, fontScaleState, slideScaleState, themeState } from '#lib/state/index.js'
 	import DarkModeToogle from './dark-mode-toogle.svelte'
 	import Popover from './popover.svelte'
 	import ThemeSelector from './theme-selector.svelte'

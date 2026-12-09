@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import { chromium } from 'playwright-core'
 
 export type PrintResult = { ok: true; pdf: Buffer } | { ok: false; reason: 'timeout' | 'failed'; cause: unknown }
 

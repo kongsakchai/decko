@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PreviewContainer } from '#lib/components/index.ts'
+	import { PreviewContainer } from '#lib/components/index.js'
 	import { usePrint } from '#lib/logic/use-print.svelte.js'
 
 	import { setupDark, setupTheme } from '#lib/state/index.js'
