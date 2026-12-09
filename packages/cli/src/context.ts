@@ -2,8 +2,8 @@ import { existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 
 import { findMarkdowns, readMarkdown } from './content.js'
-import { resolveInsideRoot, resolveUser } from './paths.js'
 import type { ResolvedPath as RootPath } from './paths.js'
+import { resolveSource, resolveUser } from './paths.js'
 
 export interface ResolvedPath extends RootPath {
 	isFile: boolean
@@ -20,7 +20,7 @@ export interface Context {
 	withSingle(single: string): Context
 }
 
-export function createContext(input: string): Context {
+export function createContext(input: string, noEmpty: boolean = false): Context {
 	const target = resolveUser(input)
 
 	if (!existsSync(target)) {
@@ -29,6 +29,10 @@ export function createContext(input: string): Context {
 
 	const isSingle = statSync(target).isFile()
 	const root = isSingle ? path.dirname(target) : target
+
+	if (noEmpty && findMarkdowns(root).length == 0) {
+		throw new Error('markdown file not found!')
+	}
 
 	return {
 		get root() {
@@ -39,12 +43,12 @@ export function createContext(input: string): Context {
 			return findMarkdowns(root)
 		},
 		read: (src) => {
-			const resolved = resolveInsideRoot(root, src)
+			const resolved = resolveSource(root, src)
 			if (!resolved) return undefined
 			return readMarkdown(resolved.absolute)
 		},
 		resolvePath(src) {
-			const resolved = resolveInsideRoot(root, src)
+			const resolved = resolveSource(root, src)
 			if (!resolved) return undefined
 
 			const exists = existsSync(resolved.absolute)

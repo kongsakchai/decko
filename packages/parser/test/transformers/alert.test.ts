@@ -9,7 +9,6 @@ function createContext(): ParserContext {
 		slides: [{ startAt: 0 }],
 		style: [],
 		script: [],
-		global: {},
 		data: {}
 	}
 }
