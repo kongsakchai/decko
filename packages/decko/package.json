@@ -1,6 +1,6 @@
 {
 	"name": "@deckomd/decko",
-	"version": "0.1.15",
+	"version": "0.1.16",
 	"description": "A Svelte preprocessor and component library for Decko.",
 	"author": "kongsakchai",
 	"license": "MIT",
