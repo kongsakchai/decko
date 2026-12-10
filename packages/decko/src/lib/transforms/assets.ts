@@ -18,12 +18,21 @@ function isExternalURL(url: string): boolean {
 	}
 }
 
+function decodeURL(url: string): string {
+	try {
+		return decodeURI(url)
+	} catch {
+		return url
+	}
+}
+
 function resolveURL(assets: Record<string, string>, url: string): string {
 	if (!url || isExternalURL(url) || url.endsWith('.md')) return url
-	if (!assets[url]) {
-		assets[url] = `__assets${Object.keys(assets).length}`
+	const decoded = decodeURL(url)
+	if (!assets[decoded]) {
+		assets[decoded] = `__assets${Object.keys(assets).length}`
 	}
-	return `{${assets[url]}}`
+	return `{${assets[decoded]}}`
 }
 
 export const assetsLinkExtension: Extension = (ctx) => {

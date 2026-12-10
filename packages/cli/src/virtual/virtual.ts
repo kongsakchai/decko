@@ -30,7 +30,8 @@ export function defineVirtualModule(opts: Partial<VirtualModule> & Pick<VirtualM
 		params,
 		extract(id) {
 			const key = this.params || 'params'
-			return { id, [key]: staticId || matchEnd(matchStart(id)) || '' }
+			const value = staticId || matchEnd(matchStart(id)) || ''
+			return { id, [key]: value.replace(/^[/\\]+/, '') }
 		},
 		match(id) {
 			return staticId ? id === staticId : matchEnd(matchStart(id)) != null
