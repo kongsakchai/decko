@@ -5,7 +5,7 @@ import { build } from './command/build.js'
 import { exportSlides } from './command/export.js'
 import { createServer } from './command/serv.js'
 import { bold, dim } from './console.js'
-import { version } from './const.js'
+import { VERSION } from './const.js'
 import { createContext } from './context.js'
 import { resolveBuildMode, resolveOutDir } from './options.js'
 import { pkgRoot } from './paths.js'
@@ -33,7 +33,7 @@ function setupKeyboardShortcuts({ server }: Awaited<ReturnType<typeof createServ
 	process.stdin.setRawMode(true) // process event when key is pressed without enter.
 
 	console.log(dim('press'), bold('r'), dim('to restart the server'))
-	console.log(dim('press'), bold('c'), dim('to quit'))
+	console.log(dim('press'), bold('q'), dim('to quit'))
 	process.stdin.on('keypress', async (_input, key) => {
 		if (key.ctrl && key.name === 'c') {
 			process.exit(0)
@@ -94,8 +94,7 @@ program
 	.showHelpAfterError()
 
 program
-	.command('dev')
-	.alias('serve')
+	.command('serve')
 	.description('Start the development server for Markdown slide decks.')
 	.argument('<src>', 'Path to a slide file or slide directory.')
 	.option('-p, --port <port>', 'Port for the development server.', '5173')
@@ -109,10 +108,17 @@ program
 
 program
 	.name('decko')
+	.version(VERSION)
 	.description('Generate presentation slide decks from Markdown using Svelte.')
-	.version(version)
-	.action(() => {
-		program.help()
+	.argument('<src>', 'Path to a slide file or slide directory.')
+	.option('-p, --port <port>', 'Port for the development server.', '5173')
+	.action((src, options) => {
+		void run(async () => {
+			const ctx = createContext(src)
+			const server = await createServer(ctx, options)
+			setupKeyboardShortcuts(server)
+		})
 	})
+	.showHelpAfterError()
 
 program.parse(process.argv)

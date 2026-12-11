@@ -1,21 +1,19 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 
-import { IGNORED_DIRS, toPosixPath, toSystemPath } from './paths.js'
+import { isIgnoredPath, toPosixPath, toSystemPath } from './paths.js'
 
-const isHidden = (name: string) => name.startsWith('.')
-
-const isSkippedDir = (name: string) => isHidden(name) || IGNORED_DIRS.has(name)
+const isSkippedDir = (name: string) => isIgnoredPath(name)
 
 export function findMarkdowns(root: string) {
 	const markdowns: string[] = []
 
 	const find = (dir: string) => {
 		for (const entry of readdirSync(dir, { withFileTypes: true })) {
-			if (isHidden(entry.name)) continue
+			if (isSkippedDir(entry.name)) continue
 
 			if (entry.isDirectory()) {
-				if (!isSkippedDir(entry.name)) find(path.join(dir, entry.name))
+				find(path.join(dir, entry.name))
 				continue
 			}
 

@@ -1,5 +1,6 @@
 import { blue, bold, dim } from '@/console'
 import { Context } from '@/context'
+import { isWatchedFile, toPosixPath } from '@/paths'
 import { EXPLORER_ID } from '@/virtual/explorer'
 import { STYLE_ID } from '@/virtual/styles'
 
@@ -43,45 +44,35 @@ export function slideHmrPlugin(ctx: Context): Plugin {
 		}
 	}
 
+	function handle(event: 'change' | 'add' | 'unlink', file: string) {
+		if (!isWatchedFile(file)) return
+
+		const resolved = ctx.resolvePath(file)
+		if (!resolved) return
+
+		const id = toPosixPath(resolved.relative)
+		console.log(`${bold(blue('[HMR]'))} ${event} ${dim(file)}`)
+
+		if (id.endsWith('.md')) {
+			if (event === 'change') return reloadModules(id)
+
+			ctx.invalidateMarkdowns()
+			if (event === 'add') return reloadModules(id, EXPLORER_ID, STYLE_ID)
+			return reloadFull()
+		}
+
+		reloadUntracked(file)
+	}
+
 	return {
 		name: 'decko-hmr',
 		configureServer(_server) {
 			server = _server
 
 			server.watcher.add(ctx.root)
-			server.watcher.on('change', (file) => {
-				const resolved = ctx.resolvePath(file)
-				if (!resolved) return
-
-				console.log(`${bold(blue('[HMR]'))} update ${dim(file)}`)
-				if (resolved.relative.endsWith('.md')) {
-					return reloadModules(resolved.relative)
-				}
-
-				reloadUntracked(file)
-			})
-			server.watcher.on('add', (file) => {
-				const resolved = ctx.resolvePath(file)
-				if (!resolved) return
-
-				console.log(`${bold(blue('[HMR]'))} add ${dim(file)}`)
-				if (resolved.relative.endsWith('.md')) {
-					return reloadModules(resolved.relative, EXPLORER_ID, STYLE_ID)
-				}
-
-				reloadUntracked(file)
-			})
-			server.watcher.on('unlink', (file) => {
-				const resolved = ctx.resolvePath(file)
-				if (!resolved) return
-
-				console.log(`${bold(blue('[HMR]'))} unlink ${dim(file)}`)
-				if (resolved.relative.endsWith('.md')) {
-					return reloadFull()
-				}
-
-				reloadUntracked(file)
-			})
+			server.watcher.on('change', (file) => handle('change', file))
+			server.watcher.on('add', (file) => handle('add', file))
+			server.watcher.on('unlink', (file) => handle('unlink', file))
 		}
 	}
 }

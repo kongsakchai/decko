@@ -15,6 +15,7 @@ export interface Context {
 	single?: string
 	data?: Record<string, string>
 	markdowns(): string[]
+	invalidateMarkdowns(): void
 	read(src: string): string | undefined
 	resolvePath(src: string): ResolvedPath | undefined
 	withSingle(single: string): Context
@@ -30,7 +31,9 @@ export function createContext(input: string, noEmpty: boolean = false): Context 
 	const isSingle = statSync(target).isFile()
 	const root = isSingle ? path.dirname(target) : target
 
-	if (noEmpty && findMarkdowns(root).length == 0) {
+	let markdownsCache: string[] | undefined = findMarkdowns(root)
+
+	if (noEmpty && markdownsCache.length == 0) {
 		throw new Error('markdown file not found!')
 	}
 
@@ -40,7 +43,11 @@ export function createContext(input: string, noEmpty: boolean = false): Context 
 		},
 		single: isSingle ? path.basename(target) : undefined,
 		markdowns: () => {
-			return findMarkdowns(root)
+			markdownsCache ??= findMarkdowns(root)
+			return markdownsCache
+		},
+		invalidateMarkdowns: () => {
+			markdownsCache = undefined
 		},
 		read: (src) => {
 			const resolved = resolveSource(root, src)
