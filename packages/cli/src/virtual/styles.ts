@@ -1,13 +1,20 @@
+import { IGNORED_DIRS, WATCH_GLOB } from '@/const'
+import { toPosixPath } from '@/paths'
+
 import { VirtualContent } from './types.js'
 
 export const STYLE_ID = 'decko:app.css'
 
 export const virtualStyle: VirtualContent = (ctx) => {
+	const root = toPosixPath(ctx.root)
+	const ignores = [...IGNORED_DIRS].map((dir) => `@source not '${`${root}/**/${dir}/**`}';`)
+
 	return [
 		`@import 'tailwindcss';`,
 		`@import 'tw-animate-css';`,
 		`@import '@deckomd/decko/decko.css';`,
-		`@source '${ctx.root}';`,
+		`@source '${`${root}/${WATCH_GLOB}`}';`,
+		...ignores,
 		`:root {`,
 		`	font-synthesis: none;`,
 		`	text-rendering: optimizeLegibility;`,

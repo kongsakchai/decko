@@ -33,6 +33,26 @@ describe('assetsLinkExtension', () => {
 		expect(data.assets).toEqual({ 'image.png': '__assets0' })
 	})
 
+	it('should decode encoded asset urls', () => {
+		const data: Directive = {}
+		const ctx = createContext({ type: 'image', url: '../image/my%20photo.png' }, data)
+
+		assetsLinkExtension(ctx)
+
+		expect(ctx.node.url).toBe('{__assets0}')
+		expect(data.assets).toEqual({ '../image/my photo.png': '__assets0' })
+	})
+
+	it('should keep malformed encoded asset urls', () => {
+		const data: Directive = {}
+		const ctx = createContext({ type: 'image', url: '100% off.png' }, data)
+
+		assetsLinkExtension(ctx)
+
+		expect(ctx.node.url).toBe('{__assets0}')
+		expect(data.assets).toEqual({ '100% off.png': '__assets0' })
+	})
+
 	it('should reuse existing assets', () => {
 		const data: Directive = { assets: { 'image.png': '__assets0' } }
 		const ctx = createContext({ type: 'link', url: 'image.png' }, data)

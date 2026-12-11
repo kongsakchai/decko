@@ -1,7 +1,16 @@
+import { createHash } from 'node:crypto'
+import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const IGNORED_DIRS = new Set(['node_modules', 'dist', 'coverage', 'out', 'dist_pdf'])
+import { IGNORED_DIRS, WATCH_EXTENSIONS } from './const.ts'
+
+export const isIgnoredPath = (file: string) => {
+	const parts = file.split(/[\\/]+/)
+	return parts.some((part) => part.startsWith('.') || IGNORED_DIRS.has(part))
+}
+
+export const isWatchedFile = (file: string) => WATCH_EXTENSIONS.has(path.extname(file).toLowerCase())
 
 export interface ResolvedPath {
 	absolute: string
@@ -23,11 +32,6 @@ export const resolveInsideRoot = (absoluteRoot: string, absolute: string): Resol
 	return outside ? undefined : { absolute, relative }
 }
 
-export const isIgnoredPath = (file: string) => {
-	const parts = file.split(/[\\/]+/)
-	return parts.some((part) => part.startsWith('.') || IGNORED_DIRS.has(part))
-}
-
 export const resolveSource = (root: string, src: string): ResolvedPath | undefined => {
 	//remove first separator when looklike absolute
 	const stripped = src.replace(/^[/\\]+/, '')
@@ -44,9 +48,21 @@ export const resolveSource = (root: string, src: string): ResolvedPath | undefin
 }
 
 export const toSystemPath = (url: string) => {
-	return url.split('/').join(path.sep)
+	return url.replaceAll(/\//g, path.sep)
 }
 
 export const toPosixPath = (systemPath: string) => {
-	return systemPath.split(path.sep).join('/')
+	return systemPath.replaceAll(/\\/g, '/')
+}
+
+/**
+ * Vite normally keeps its cache next to the installed package. That shared
+ * location makes every deck reuse (and re-optimize) the same cache, and on
+ * Windows it can sit inside a directory antivirus scans. Give each deck its
+ * own cache under the OS temp directory instead.
+ */
+export const resolveViteCacheDir = (root: string) => {
+	const key = process.platform === 'win32' ? root.toLowerCase() : root
+	const digest = createHash('sha1').update(key).digest('hex').slice(0, 16)
+	return path.join(os.tmpdir(), 'decko-vite', digest)
 }

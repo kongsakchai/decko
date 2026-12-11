@@ -15,6 +15,7 @@ function createModule(id: string) {
 function createContext(): Context {
 	return {
 		root,
+		invalidateMarkdowns: vi.fn(),
 		resolvePath(file: string) {
 			const relative = path.relative(root, file)
 			const outside =
@@ -29,7 +30,7 @@ function createContext(): Context {
 				isExists: true
 			}
 		}
-	} as Context
+	} as unknown as Context
 }
 
 function setup(modules: Record<string, ReturnType<typeof createModule>> = {}) {
@@ -46,11 +47,12 @@ function setup(modules: Record<string, ReturnType<typeof createModule>> = {}) {
 		hot: { send },
 		environments: { client: { moduleGraph: graph } }
 	}
-	const plugin = slideHmrPlugin(createContext())
+	const ctx = createContext()
+	const plugin = slideHmrPlugin(ctx)
 
 	;(plugin.configureServer as (server: unknown) => void)(server)
 
-	return { watcher, graph, send }
+	return { watcher, graph, send, ctx }
 }
 
 describe('paths', () => {
@@ -144,13 +146,14 @@ describe('slideHmrPlugin', () => {
 	it('should update the explorer and style when markdown is added', () => {
 		const explorer = 'decko:explorer.svelte'
 		const style = 'decko:app.css'
-		const { watcher, send } = setup({
+		const { watcher, send, ctx } = setup({
 			[explorer]: createModule(explorer),
 			[style]: createModule(style)
 		})
 
 		watcher.emit('add', `${root}/new.md`)
 
+		expect(ctx.invalidateMarkdowns).toHaveBeenCalledTimes(1)
 		expect(send).toHaveBeenCalledWith({
 			type: 'update',
 			updates: [
@@ -175,21 +178,60 @@ describe('slideHmrPlugin', () => {
 	})
 
 	it('should reload the page when a markdown file is removed', () => {
-		const { watcher, graph, send } = setup()
+		const { watcher, graph, send, ctx } = setup()
 
 		watcher.emit('unlink', `${root}/slide.md`)
+
+		expect(ctx.invalidateMarkdowns).toHaveBeenCalledTimes(1)
+		expect(graph.invalidateAll).toHaveBeenCalledTimes(1)
+		expect(send).toHaveBeenCalledWith({ type: 'full-reload' })
+	})
+
+	it('should not invalidate the markdown list when markdown content changes', () => {
+		const { watcher, ctx } = setup()
+
+		watcher.emit('change', `${root}/slide.md`)
+
+		expect(ctx.invalidateMarkdowns).not.toHaveBeenCalled()
+	})
+
+	it('should reload when a non-module source file changes', () => {
+		const { watcher, graph, send } = setup()
+
+		watcher.emit('change', `${root}/theme.css`)
 
 		expect(graph.invalidateAll).toHaveBeenCalledTimes(1)
 		expect(send).toHaveBeenCalledWith({ type: 'full-reload' })
 	})
 
-	it('should reload when a non-module file changes', () => {
-		const { watcher, graph, send } = setup()
+	it('should ignore file types that cannot affect the deck', () => {
+		const { watcher, graph, send, ctx } = setup()
 
 		watcher.emit('change', `${root}/image.png`)
+		watcher.emit('add', `${root}/video.mp4`)
+		watcher.emit('unlink', `${root}/notes.txt`)
 
-		expect(graph.invalidateAll).toHaveBeenCalledTimes(1)
-		expect(send).toHaveBeenCalledWith({ type: 'full-reload' })
+		expect(ctx.invalidateMarkdowns).not.toHaveBeenCalled()
+		expect(graph.invalidateAll).not.toHaveBeenCalled()
+		expect(send).not.toHaveBeenCalled()
+	})
+
+	it('should normalize windows separators in module ids', () => {
+		const file = 'sub/slide.md'
+		const { watcher, graph, ctx } = setup({
+			[file]: createModule(file)
+		})
+
+		ctx.resolvePath = () => ({
+			absolute: `${root}/sub/slide.md`,
+			relative: 'sub\\slide.md',
+			isFile: true,
+			isExists: true
+		})
+
+		watcher.emit('change', `${root}/sub/slide.md`)
+
+		expect(graph.invalidateModule).toHaveBeenCalledWith(createModule(file))
 	})
 
 	it('should leave imported file updates to Vite', () => {

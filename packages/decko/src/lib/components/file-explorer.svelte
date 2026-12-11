@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { backIn, backOut } from 'svelte/easing'
 	import { slide } from 'svelte/transition'
 
 	import { buildTree, getChildrenSort, toggleFolder, type NodeTree } from '#lib/logic/file-tree.js'
@@ -29,14 +28,17 @@
 {#snippet list(node: NodeTree)}
 	{#each getChildrenSort(node) as n (n.path)}
 		{@render item(n)}
-		{#if n.open}
-			<div
-				transition:slide|global={{ duration: 300, easing: n.open ? backOut : backIn }}
-				class="border-border ml-3 flex flex-col gap-2 border-l-2 pl-3"
-			>
-				{@render list(n)}
-			</div>
-		{/if}
+
+		<div class="pl-3">
+			{#if n.open}
+				<div
+					transition:slide|global={{ duration: 500 }}
+					class="border-border flex flex-col gap-1 border-l-2 pl-3"
+				>
+					{@render list(n)}
+				</div>
+			{/if}
+		</div>
 	{/each}
 {/snippet}
 
@@ -47,11 +49,10 @@
 	</button>
 {/snippet}
 
-<section class="content flex w-full flex-col gap-2">
+<section class="content flex w-full flex-col gap-1">
 	{#if root}
 		{@render list(root)}
 	{/if}
-	<div class="h-6 w-full"></div>
 </section>
 
 <style>

@@ -1,3 +1,4 @@
+import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 beforeEach(() => {
@@ -29,5 +30,18 @@ describe('resolveInsideRoot', async () => {
 
 	it('should return undefined when absolute is outside', () => {
 		expect(resolveInsideRoot('/home/me/slide', '/home/me/slide/../01-decko/slide.md')).toBeUndefined()
+	})
+})
+
+describe('resolveViteCacheDir', async () => {
+	const { resolveViteCacheDir } = await import('@/paths.ts')
+
+	it('should use a separate cache per deck', () => {
+		const first = resolveViteCacheDir('/decks/first')
+		const second = resolveViteCacheDir('/decks/second')
+
+		expect(first).toContain(path.join('decko-vite'))
+		expect(first).not.toBe(second)
+		expect(resolveViteCacheDir('/decks/first')).toBe(first)
 	})
 })
