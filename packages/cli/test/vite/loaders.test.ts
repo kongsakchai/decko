@@ -1,9 +1,9 @@
-import type { Context } from '@/context'
-import { resolveSource } from '@/paths'
-import { slideLoaderPlugin } from '@/vite/loaders'
-
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+
+import type { Context } from '../../src/context'
+import { resolveSource } from '../../src/paths'
+import { slideLoaderPlugin } from '../../src/vite/loaders'
 
 const root = '/deck'
 

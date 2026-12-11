@@ -11,7 +11,7 @@ afterEach(() => {
 
 describe('resolveInsideRoot', async () => {
 	vi.spyOn(process, 'cwd').mockReturnValue('/home')
-	const { resolveInsideRoot } = await import('@/paths.ts')
+	const { resolveInsideRoot } = await import('../src/paths.ts')
 
 	it('should return resolved when absolute is inside', () => {
 		expect(resolveInsideRoot('/home/me/slide', '/home/me/slide/01-decko/slide.md')).toEqual({
@@ -34,7 +34,7 @@ describe('resolveInsideRoot', async () => {
 })
 
 describe('resolveViteCacheDir', async () => {
-	const { resolveViteCacheDir } = await import('@/paths.ts')
+	const { resolveViteCacheDir } = await import('../src/paths.ts')
 
 	it('should use a separate cache per deck', () => {
 		const first = resolveViteCacheDir('/decks/first')

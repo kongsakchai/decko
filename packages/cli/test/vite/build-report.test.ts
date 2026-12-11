@@ -1,6 +1,6 @@
-import { buildReport } from '@/vite/build-report'
-
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { buildReport } from '../../src/vite/build-report'
 
 type TestPlugin = {
 	configResolved: (config: { build: { outDir: string } }) => void
@@ -27,7 +27,7 @@ function setup(outDir = 'dist') {
 }
 
 function outputOf(log: ReturnType<typeof vi.spyOn>): string {
-	return log.mock.calls.map(([line]) => stripAnsi(String(line))).join('\n')
+	return log.mock.calls.map((call: unknown[]) => stripAnsi(String(call[0]))).join('\n')
 }
 
 afterEach(() => {

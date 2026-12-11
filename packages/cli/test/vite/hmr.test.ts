@@ -1,10 +1,10 @@
-import type { Context } from '@/context'
-import { isIgnoredPath, resolveInsideRoot, resolveSource } from '@/paths'
-import { slideHmrPlugin } from '@/vite/hmr'
-
 import { EventEmitter } from 'node:events'
 import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+
+import type { Context } from '../../src/context'
+import { isIgnoredPath, resolveInsideRoot, resolveSource } from '../../src/paths'
+import { slideHmrPlugin } from '../../src/vite/hmr'
 
 const root = '/deck'
 
