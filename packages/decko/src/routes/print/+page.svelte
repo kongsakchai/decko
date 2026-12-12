@@ -3,4 +3,4 @@
 	import Slide, { data } from '../../example/example.svelte.md'
 </script>
 
-<PrintPage slide={Slide} {data} />
+<PrintPage slide={Slide} {data} printAPI="/api/pdf" />

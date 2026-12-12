@@ -29,3 +29,10 @@ export interface PageData {
 	step?: number
 	note?: string
 }
+
+// Print Request
+export interface PrintAPIRequest {
+	slide: string
+	theme: string
+	dark: boolean
+}

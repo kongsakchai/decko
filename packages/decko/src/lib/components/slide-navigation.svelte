@@ -6,7 +6,7 @@
 </script>
 
 <div class="menu">
-	<button onclick={() => slide.previous()} title="previous button" class="menu-btn rounded-l-sm">
+	<button onclick={() => slide.previous()} title="previous button" class="menu-btn">
 		<ArrowLeftIcon />
 	</button>
 	<div class=" border-border border-l"></div>
@@ -16,7 +16,7 @@
 		</p>
 	</button>
 	<div class=" border-border border-l"></div>
-	<button onclick={() => slide.next()} title="next button" class="menu-btn rounded-r-sm">
+	<button onclick={() => slide.next()} title="next button" class="menu-btn">
 		<ArrowRightIcon />
 	</button>
 </div>

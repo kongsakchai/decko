@@ -25,14 +25,17 @@
 	}
 </script>
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -->
+
 {#snippet list(node: NodeTree)}
-	{#each getChildrenSort(node) as n (n.path)}
+	{const children = getChildrenSort(node)}
+	{#each children as n (n.path)}
 		{@render item(n)}
 
 		<div class="pl-3">
 			{#if n.open}
 				<div
-					transition:slide|global={{ duration: 500 }}
+					transition:slide|global={{ duration: 250 }}
 					class="border-border flex flex-col gap-1 border-l-2 pl-3"
 				>
 					{@render list(n)}
@@ -43,10 +46,16 @@
 {/snippet}
 
 {#snippet item(node: NodeTree)}
-	<button class="text-foreground flex items-center gap-1 text-left" onclick={() => onClick(node)}>
-		<div class="bg-primary h-6 w-6 {node.isFolder ? 'folder-icon' : 'file-icon'}"></div>
-		<span>{node.name}</span>
-	</button>
+	<div class="flex gap-4">
+		<button class="text-foreground flex items-center gap-1 text-left" onclick={() => onClick(node)}>
+			<div class="bg-primary h-6 w-6 {node.isFolder ? 'folder-icon' : 'file-icon'}"></div>
+			<span>{node.name}</span>
+		</button>
+
+		{#if import.meta.env.DEV && !node.isFolder}
+			<a class="cursor-pointer" target="_blank" href="{node.path}/print">PDF</a>
+		{/if}
+	</div>
 {/snippet}
 
 <section class="content flex w-full flex-col gap-1">

@@ -35,14 +35,14 @@
 		align-content: center;
 		overflow: hidden;
 		border-radius: var(--radius-md);
-	}
 
-	.control :global(.menu-btn:hover) {
-		background-color: var(--accent);
-		color: var(--accent-foreground);
-	}
+		&:hover {
+			background-color: var(--accent);
+			color: var(--accent-foreground);
+		}
 
-	.control :global(.menu-btn:active) {
-		transform: scale(0.9);
+		&:active {
+			transform: scale(0.9);
+		}
 	}
 </style>

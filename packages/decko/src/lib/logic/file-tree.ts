@@ -38,8 +38,9 @@ export function buildTree(files: string[]): NodeTree {
 
 export function getChildrenSort(node: NodeTree): NodeTree[] {
 	return Object.values(node.children).sort((a, b) => {
-		if (a.isFolder === b.isFolder) return 0
-		return a.isFolder ? -1 : 1
+		if (a.isFolder && b.isFolder) return a.name.localeCompare(b.name)
+		if (a.isFolder || b.isFolder) return a.isFolder ? -1 : 1
+		return a.name.localeCompare(b.name)
 	})
 }
 
