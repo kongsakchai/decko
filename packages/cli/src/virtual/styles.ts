@@ -1,5 +1,5 @@
 import { IGNORED_DIRS, WATCH_GLOB } from '@/const'
-import { toPosixPath } from '@/paths'
+import { toPosixPath } from '@/helper/paths.js'
 
 import { VirtualContent } from './types.js'
 

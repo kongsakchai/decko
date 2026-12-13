@@ -1,7 +1,7 @@
-import { bold, cyan, green } from '@/console.ts'
-import { Context } from '@/context.ts'
-import { ServerOptions } from '@/types.ts'
-import { viteDecko } from '@/vite/index.ts'
+import { Context } from '@/context.js'
+import { bold, cyan, green } from '@/helper/console.js'
+import { ServerOptions } from '@/types.js'
+import { viteDecko } from '@/vite/index.js'
 
 import { decko } from '@deckomd/decko'
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte'
@@ -9,6 +9,8 @@ import tailwindcss from '@tailwindcss/vite'
 
 import type { InlineConfig } from 'vite'
 import { createServer as createViteServer, searchForWorkspaceRoot } from 'vite'
+
+const LOG_HEAD = bold(green('[DEV]'))
 
 export async function createServer(ctx: Context, options: ServerOptions) {
 	const inlineConfig: InlineConfig = {
@@ -35,7 +37,7 @@ export async function createServer(ctx: Context, options: ServerOptions) {
 
 	const url = server.resolvedUrls?.local[0] ?? `http://localhost:${server.config.server.port}`
 	if (!options?.quiet) {
-		console.log(bold(green('[DEV]')), `Start server listened at ${cyan(url)}`)
+		console.log(LOG_HEAD, `Start server listened at ${cyan(url)}`)
 	}
 	return { server, url }
 }

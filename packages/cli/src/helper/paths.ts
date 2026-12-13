@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { IGNORED_DIRS, WATCH_EXTENSIONS } from './const.ts'
+import { IGNORED_DIRS, WATCH_EXTENSIONS } from '../const.js'
 
 export const isIgnoredPath = (file: string) => {
 	const parts = file.split(/[\\/]+/)

@@ -55,3 +55,5 @@ export function sizeColor(bytes: number, warnKb: number): (s: string) => string 
 export function formatKb(bytes: number, width = KB_COLUMN_WIDTH): string {
 	return (bytes / 1024).toFixed(2).padStart(width) + ' kB'
 }
+
+export const ERR_HEAD = bold(red('[ERR]'))

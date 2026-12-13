@@ -1,7 +1,7 @@
 import path from 'node:path'
 
-import { yellow } from './console.ts'
-import { BuildOptions } from './types.ts'
+import { BuildOptions } from '../types.js'
+import { yellow } from './console.js'
 
 export function resolveBuildMode(single: boolean, isolated: boolean): BuildOptions['buildMode'] {
 	if (single) return 'single-file'

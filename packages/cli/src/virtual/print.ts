@@ -17,6 +17,6 @@ export const virtualPrint: VirtualContent = (ctx) => {
 		`import { PrintPage } from '@deckomd/decko/pages'`,
 		`import Slide, { data } from '${markdown}'`,
 		`</script>`,
-		`<PrintPage slide={Slide} data={data} />`
+		`<PrintPage slide={Slide} data={data} printAPI="/api/print"/>`
 	].join('\n')
 }

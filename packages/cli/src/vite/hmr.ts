@@ -1,6 +1,6 @@
-import { blue, bold, dim } from '@/console'
 import { Context } from '@/context'
-import { isWatchedFile, toPosixPath } from '@/paths'
+import { blue, bold, dim } from '@/helper/console'
+import { isWatchedFile, toPosixPath } from '@/helper/paths'
 import { EXPLORER_ID } from '@/virtual/explorer'
 import { STYLE_ID } from '@/virtual/styles'
 
