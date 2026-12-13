@@ -12,6 +12,7 @@
 		"forceConsistentCasingInFileNames": true,
 		"noUnusedLocals": true,
 		"noEmit": true,
+		"allowImportingTsExtensions": true,
 		"paths": {
 			"@deckomd/parser/*": ["./packages/parser/src/*"],
 			"@deckomd/decko/*": ["./packages/decko/src/*"]
