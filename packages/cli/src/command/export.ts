@@ -1,8 +1,7 @@
-import { bold, dim, green, red } from '@/console.js'
 import { Context } from '@/context.js'
+import { ERR_HEAD, bold, dim, green, red } from '@/helper/console.js'
+import { createPrinter } from '@/helper/printer.js'
 import { ExportOptions } from '@/types.js'
-
-import { createPrinter } from '@deckomd/decko/server/printer.js'
 
 import { existsSync } from 'node:fs'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
@@ -25,7 +24,7 @@ export async function exportSlides(ctx: Context, options: ExportOptions) {
 
 		if (failed.length > 0) {
 			console.error(
-				LOG_HEAD,
+				ERR_HEAD,
 				red(`${failed.length}/${markdowns.length} deck(s) failed`),
 				...failed.map((m) => '\n' + dim(m))
 			)
@@ -34,6 +33,9 @@ export async function exportSlides(ctx: Context, options: ExportOptions) {
 
 		const seconds = ((performance.now() - start) / 1000).toFixed(2)
 		console.log(LOG_HEAD, `Done in ${seconds}s`)
+	} catch (e) {
+		console.error(ERR_HEAD, e)
+		process.exitCode = 1
 	} finally {
 		await server.close()
 	}
@@ -44,17 +46,17 @@ async function prints(baseUrl: string, targets: string[], output: string) {
 	const failed: string[] = []
 
 	for (const md of targets) {
-		const file = path.join(output, `${md}.pdf`)
-		const res = await printer.print(new URL(`${encodeURI(md)}/print`, baseUrl).href)
-		if (!res.ok) {
-			console.error(LOG_HEAD, red(res.reason), res.cause)
-			failed.push(md)
-			continue
-		}
+		try {
+			const file = path.join(output, `${md}.pdf`)
+			const pdf = await printer.print(new URL(`${encodeURI(md)}/print`, baseUrl).href)
 
-		console.log(LOG_HEAD, `export ${md} to ${dim(file)}`)
-		await mkdir(path.dirname(file), { recursive: true })
-		await writeFile(file, res.pdf)
+			console.log(LOG_HEAD, `export ${md} to ${dim(file)}`)
+			await mkdir(path.dirname(file), { recursive: true })
+			await writeFile(file, pdf)
+		} catch (e) {
+			console.error(ERR_HEAD, e)
+			failed.push(md)
+		}
 	}
 
 	await printer.close()

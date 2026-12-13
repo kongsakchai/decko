@@ -22,7 +22,7 @@
 </script>
 
 <div class="menu">
-	<button onclick={toggleFullScreen} title="fullscreen" class="menu-btn rounded-l-sm">
+	<button onclick={toggleFullScreen} title="fullscreen" class="menu-btn">
 		{#if fullscreen}
 			<span class="absolute top-0 left-0 h-full w-full content-center" transition:scale={{ opacity: 80 }}>
 				<NormalscreenIcon />
@@ -38,7 +38,7 @@
 
 	<Popover
 		title="zoom"
-		triggerClass="menu-btn rounded-r-sm"
+		triggerClass="menu-btn"
 		contentClass="bg-card text-card-foreground border-border rounded-md border p-2 px-4 bottom-4"
 	>
 		{#snippet trigger()}

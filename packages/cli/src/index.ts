@@ -1,14 +1,15 @@
 import { Command } from 'commander'
 import * as readline from 'node:readline'
 
+import { installBrowser } from './command/browser.js'
 import { build } from './command/build.js'
 import { exportSlides } from './command/export.js'
 import { createServer } from './command/serv.js'
-import { bold, dim } from './console.js'
 import { VERSION } from './const.js'
 import { createContext } from './context.js'
-import { resolveBuildMode, resolveOutDir } from './options.js'
-import { pkgRoot } from './paths.js'
+import { ERR_HEAD, bold, dim } from './helper/console.js'
+import { resolveBuildMode, resolveOutDir } from './helper/options.js'
+import { pkgRoot } from './helper/paths.js'
 
 process.chdir(pkgRoot)
 const program = new Command('🚀 Decko')
@@ -17,7 +18,7 @@ async function run(task: () => Promise<void>) {
 	try {
 		await task()
 	} catch (e) {
-		console.error(e)
+		console.error(ERR_HEAD, e)
 		process.exitCode = 1
 	}
 }
@@ -87,7 +88,7 @@ program
 				...options,
 				includeIndex: options.index,
 				outDir: resolveOutDir(ctx.root, options.outDir),
-				mode: resolveBuildMode(options.single, options.isolated)
+				buildMode: resolveBuildMode(options.single, options.isolated)
 			})
 		})
 	)
@@ -105,6 +106,11 @@ program
 			setupKeyboardShortcuts(server)
 		})
 	)
+
+program
+	.command('install-browser')
+	.description('Install the Chromium browser used for PDF export.')
+	.action(installBrowser)
 
 program
 	.name('decko')

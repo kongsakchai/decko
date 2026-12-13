@@ -6,7 +6,7 @@ import { playwright } from '@vitest/browser-playwright'
 import path from 'node:path'
 import { defineConfig } from 'vitest/config'
 
-import { decko } from './src/lib/index.ts'
+import { decko } from './src/lib/index.js'
 
 const testExclude = ['**/node_modules/**', '**/.svelte-kit/**', '**/dist/**', '**/coverage/**', '**/out/**']
 

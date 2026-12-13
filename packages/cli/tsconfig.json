@@ -2,17 +2,10 @@
 	"extends": "../../tsconfig.json",
 	"compilerOptions": {
 		"outDir": "dist",
-		"rootDir": "src",
-		"types": ["node", "svelte"],
+		"rootDir": "./src",
 		"paths": {
 			"@/*": ["./src/*"]
 		}
 	},
-	"include": [
-		"./src/**/*.ts",
-		"./test/**/*.ts",
-		"./src/**/*.d.ts",
-		"./src/**/*.svelte",
-		"test/vite/build-report.test.ts"
-	]
+	"include": ["./src/**/*.ts", "./src/**/*.d.ts", "./src/**/*.svelte"]
 }

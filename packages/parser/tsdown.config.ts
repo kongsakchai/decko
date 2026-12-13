@@ -1,6 +1,6 @@
 import { defineConfig } from 'tsdown'
 
-import baseConfig from '../../tsdown.config.ts'
+import baseConfig from '../../tsdown.config.js'
 
 export default defineConfig({
 	...baseConfig,

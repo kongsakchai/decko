@@ -1,4 +1,4 @@
-import { bold, colorByExt, dim, formatKb, green, sizeColor } from '@/console'
+import { bold, colorByExt, dim, formatKb, green, sizeColor } from '@/helper/console'
 
 import { gzipSync } from 'node:zlib'
 import type { Plugin } from 'vite'

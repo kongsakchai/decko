@@ -7,7 +7,7 @@
 </script>
 
 <div class="menu">
-	<DarkModeToogle class="menu-btn rounded-l-sm" toggle={() => darkState.toggle()} isDark={darkState.isDark} />
+	<DarkModeToogle class="menu-btn" toggle={() => darkState.toggle()} isDark={darkState.isDark} />
 
 	<div class=" border-border border-l"></div>
 
@@ -17,7 +17,7 @@
 
 	<Popover
 		title="settings"
-		triggerClass="menu-btn rounded-r-sm"
+		triggerClass="menu-btn"
 		contentClass="bottom-4 bg-card text-card-foreground border-border rounded-md border"
 	>
 		{#snippet trigger()}
@@ -29,7 +29,7 @@
 				<span class=" text-sm">Font Size</span>
 				<input type="range" min="0.5" max="3" step="0.1" bind:value={fontScaleState.current} />
 				<span class=" text-sm">{fontScaleState.current}</span>
-				<button title="reset-font" class="menu-btn rounded-sm" onclick={() => (fontScaleState.current = 1)}>
+				<button title="reset-font" class="menu-btn" onclick={() => (fontScaleState.current = 1)}>
 					<ResetIcon />
 				</button>
 
@@ -37,7 +37,7 @@
 				<input type="range" min="0.5" max="1" step="0.01" bind:value={slideScaleState.current} />
 				<span class=" text-sm">{Math.round(slideScaleState.current * 100)}%</span>
 
-				<button title="reset-scale" class="menu-btn rounded-sm" onclick={() => (slideScaleState.current = 1)}>
+				<button title="reset-scale" class="menu-btn" onclick={() => (slideScaleState.current = 1)}>
 					<span>
 						<ResetIcon />
 					</span>

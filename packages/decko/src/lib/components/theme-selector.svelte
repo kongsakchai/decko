@@ -9,9 +9,10 @@
 		isDark?: boolean
 		themes?: string[]
 		theme?: string
+		onChange?: (val: string) => void
 	}
 
-	let { class: className, position, theme = $bindable('default'), isDark, themes = [] }: Props = $props()
+	let { class: className, position, theme = $bindable('default'), isDark, themes = [], onChange }: Props = $props()
 </script>
 
 <Popover
@@ -32,7 +33,10 @@
 				class:bg-accent={t === theme}
 				class:text-accent-foreground={t === theme}
 				class="hover:bg-accent hover:text-accent-foreground box-content flex min-w-30 items-center gap-2 rounded-md px-2 py-0.5"
-				onclick={() => (theme = t)}
+				onclick={() => {
+					theme = t
+					onChange?.(t)
+				}}
 			>
 				<div class="grid grid-cols-2 grid-rows-2 gap-px">
 					<div class="border-border bg-primary h-2 w-2 rounded-md border"></div>

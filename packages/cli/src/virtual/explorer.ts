@@ -11,6 +11,6 @@ export const virtualExplorer: VirtualContent = (ctx) => {
 		`import { ExplorerPage } from '@deckomd/decko/pages'`,
 		`const contents: string[] = ${JSON.stringify(ctx.markdowns())}`,
 		`</script>`,
-		`<ExplorerPage title="${title}" files={contents} />`
+		`<ExplorerPage title="${title}" files={contents} pdfPath="/print"/>`
 	].join('\n')
 }

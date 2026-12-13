@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-type ConsoleModule = typeof import('@/console')
+type ConsoleModule = typeof import('../src/console')
 
 /**
  * `console.ts` reads the color settings once, at module load, so each test needs a
@@ -10,7 +10,7 @@ async function loadConsole(env: { NO_COLOR?: string; FORCE_COLOR?: string } = {}
 	vi.resetModules()
 	vi.stubEnv('NO_COLOR', env.NO_COLOR ?? '')
 	vi.stubEnv('FORCE_COLOR', env.FORCE_COLOR ?? '')
-	return import('@/console')
+	return import('../src/console')
 }
 
 afterEach(() => {

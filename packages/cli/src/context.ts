@@ -1,9 +1,9 @@
 import { existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 
-import { findMarkdowns, readMarkdown } from './content.js'
-import type { ResolvedPath as RootPath } from './paths.js'
-import { resolveSource, resolveUser } from './paths.js'
+import { findMarkdowns, readMarkdown } from './helper/content.js'
+import type { ResolvedPath as RootPath } from './helper/paths.js'
+import { resolveSource, resolveUser } from './helper/paths.js'
 
 export interface ResolvedPath extends RootPath {
 	isFile: boolean

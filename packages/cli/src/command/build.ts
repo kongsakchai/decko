@@ -1,6 +1,6 @@
-import { bold, green } from '@/console'
 import { Context } from '@/context'
-import { BuildOptions } from '@/types.ts'
+import { bold, green } from '@/helper/console'
+import { BuildOptions } from '@/types'
 import { buildReport } from '@/vite/build-report'
 import { slideLoaderPlugin } from '@/vite/loaders'
 
@@ -31,21 +31,16 @@ export async function build(ctx: Context, options: BuildOptions) {
 	console.log(LOG_HEAD, `Building...`)
 	const start = performance.now()
 
-	try {
-		// clear output directory
-		if (existsSync(options.outDir)) await rm(options.outDir, { recursive: true })
-		if (options.buildMode === 'shared') {
-			await buildShared(ctx, includeIndex, markdowns, options)
-		} else {
-			await buildStandalone(ctx, includeIndex, markdowns, options)
-		}
-
-		const seconds = ((performance.now() - start) / 1000).toFixed(2)
-		console.log('\n', LOG_HEAD, `Done in ${seconds}s`)
-	} catch (e) {
-		console.error(LOG_HEAD, e)
-		process.exitCode = 1
+	// clear output directory
+	if (existsSync(options.outDir)) await rm(options.outDir, { recursive: true })
+	if (options.buildMode === 'shared') {
+		await buildShared(ctx, includeIndex, markdowns, options)
+	} else {
+		await buildStandalone(ctx, includeIndex, markdowns, options)
 	}
+
+	const seconds = ((performance.now() - start) / 1000).toFixed(2)
+	console.log('\n', LOG_HEAD, `Done in ${seconds}s`)
 }
 
 async function buildShared(ctx: Context, includeIndex: boolean, markdowns: string[], options: BuildOptions) {
