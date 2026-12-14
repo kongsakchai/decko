@@ -32,13 +32,13 @@ export const resolveInsideRoot = (absoluteRoot: string, absolute: string): Resol
 	return outside ? undefined : { absolute, relative }
 }
 
-export const resolveSource = (root: string, src: string): ResolvedPath | undefined => {
+export const resolveSource = (root: string, parent: string, src: string): ResolvedPath | undefined => {
 	//remove first separator when looklike absolute
 	const stripped = src.replace(/^[/\\]+/, '')
 
 	const candidates = path.isAbsolute(src)
-		? [path.resolve(src), path.resolve(root, stripped)]
-		: [path.resolve(root, stripped)]
+		? [path.resolve(src), path.resolve(parent, stripped)]
+		: [path.resolve(parent, stripped)]
 
 	for (const candidate of candidates) {
 		const inside = resolveInsideRoot(root, candidate)

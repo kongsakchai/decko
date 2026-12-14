@@ -58,14 +58,36 @@ function setupKeyboardShortcuts({ server }: Awaited<ReturnType<typeof createServ
 	})
 }
 
+program.name('decko').version(VERSION).description('Generate presentation slide decks from Markdown using Svelte.')
+
+program
+	.command('serve', { isDefault: true })
+	.description('Start the development server for Markdown slide decks.')
+	.argument('[src]', 'Path to a slide file or slide directory.')
+	.option('-p, --port <port>', 'Port for the development server.', '5173')
+	.option('-r, --root <dir>', 'Root directory for resolving resources. Defaults to the target directory.')
+	.action((src, options) => {
+		if (!src) {
+			return program.help()
+		}
+
+		run(async () => {
+			const ctx = createContext(src, { root: options.root })
+			const server = await createServer(ctx, options)
+			setupKeyboardShortcuts(server)
+		})
+	})
+	.showHelpAfterError()
+
 program
 	.command('export')
 	.description('Build Markdown slide decks into PDF.')
 	.argument('<src>', 'Path to a slide file or a directory of slides.')
 	.option('-o, --outDir <dir>', 'Output directory.', 'dist_pdf')
+	.option('-r, --root <dir>', 'Root directory for resolving resources. Defaults to the target directory.')
 	.action((src, options) =>
 		run(async () => {
-			const ctx = createContext(src, true)
+			const ctx = createContext(src, { noEmpty: true, root: options.root })
 			await exportSlides(ctx, {
 				outDir: resolveOutDir(ctx.root, options.outDir, 'dist_pdf')
 			})
@@ -81,9 +103,10 @@ program
 	.option('-i, --isolated', 'Build each deck separately, with its own JS/CSS chunks (nothing shared between decks).')
 	.option('-s, --single', 'Bundle each deck into one self-contained HTML file (JS, CSS and assets inlined).')
 	.option('--no-index', 'Skip generating the index page.')
+	.option('-r, --root <dir>', 'Root directory for resolving resources. Defaults to the target directory.')
 	.action((src, options) =>
 		run(async () => {
-			const ctx = createContext(src, true)
+			const ctx = createContext(src, { noEmpty: true, root: options.root })
 			await build(ctx, {
 				...options,
 				includeIndex: options.index,
@@ -95,36 +118,9 @@ program
 	.showHelpAfterError()
 
 program
-	.command('serve')
-	.description('Start the development server for Markdown slide decks.')
-	.argument('<src>', 'Path to a slide file or slide directory.')
-	.option('-p, --port <port>', 'Port for the development server.', '5173')
-	.action((src, options) =>
-		run(async () => {
-			const ctx = createContext(src)
-			const server = await createServer(ctx, options)
-			setupKeyboardShortcuts(server)
-		})
-	)
-
-program
 	.command('install-browser')
 	.description('Install the Chromium browser used for PDF export.')
 	.action(installBrowser)
-
-program
-	.name('decko')
-	.version(VERSION)
-	.description('Generate presentation slide decks from Markdown using Svelte.')
-	.argument('<src>', 'Path to a slide file or slide directory.')
-	.option('-p, --port <port>', 'Port for the development server.', '5173')
-	.action((src, options) => {
-		void run(async () => {
-			const ctx = createContext(src)
-			const server = await createServer(ctx, options)
-			setupKeyboardShortcuts(server)
-		})
-	})
 	.showHelpAfterError()
 
 program.parse(process.argv)

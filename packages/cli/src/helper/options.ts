@@ -12,7 +12,7 @@ export function resolveBuildMode(single: boolean, isolated: boolean): BuildOptio
 export function resolveOutDir(root: string, output: string, fallback = 'dist') {
 	const resolved = path.resolve(root, output)
 	// Ensure the output directory is not the root directory or one of its parent directories.
-	if (resolved !== root && root.startsWith(resolved)) return resolved
+	if (resolved !== root && resolved.startsWith(root)) return resolved
 
 	console.warn(
 		yellow('[WARN]'),
