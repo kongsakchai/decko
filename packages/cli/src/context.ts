@@ -3,7 +3,7 @@ import path from 'node:path'
 
 import { findMarkdowns, readMarkdown } from './helper/content.js'
 import type { ResolvedPath as RootPath } from './helper/paths.js'
-import { resolveSource, resolveUser } from './helper/paths.js'
+import { resolveInsideRoot, resolveSource, resolveUser } from './helper/paths.js'
 
 export interface ResolvedPath extends RootPath {
 	isFile: boolean
@@ -12,7 +12,7 @@ export interface ResolvedPath extends RootPath {
 
 export interface Context {
 	readonly root: string
-	single?: string
+	readonly single?: string
 	data?: Record<string, string>
 	markdowns(): string[]
 	invalidateMarkdowns(): void
@@ -21,19 +21,28 @@ export interface Context {
 	withSingle(single: string): Context
 }
 
-export function createContext(input: string, noEmpty: boolean = false): Context {
-	const target = resolveUser(input)
+export interface ContextOptions {
+	root?: string
+	noEmpty?: boolean
+}
 
+export function createContext(input: string, opts: ContextOptions = {}): Context {
+	const target = resolveUser(input)
 	if (!existsSync(target)) {
 		throw new Error(`Path does not exist: ${target}`)
 	}
 
 	const isSingle = statSync(target).isFile()
-	const root = isSingle ? path.dirname(target) : target
+	const parent = isSingle ? path.dirname(target) : target
 
-	let markdownsCache: string[] | undefined = findMarkdowns(root)
+	const root = opts.root ? resolveUser(opts.root) : parent
+	if (opts.root && !resolveInsideRoot(root, target)) {
+		throw new Error(`Source is not inside the root directory.\n  source: ${target}\n  root:   ${root}`)
+	}
 
-	if (noEmpty && markdownsCache.length == 0) {
+	let markdownsCache: string[] | undefined = findMarkdowns(parent)
+
+	if (opts.noEmpty && markdownsCache.length == 0) {
 		throw new Error('markdown file not found!')
 	}
 
@@ -41,21 +50,23 @@ export function createContext(input: string, noEmpty: boolean = false): Context 
 		get root() {
 			return root
 		},
-		single: isSingle ? path.basename(target) : undefined,
+		get single() {
+			return isSingle ? path.basename(target) : undefined
+		},
 		markdowns: () => {
-			markdownsCache ??= findMarkdowns(root)
+			markdownsCache ??= findMarkdowns(parent)
 			return markdownsCache
 		},
 		invalidateMarkdowns: () => {
 			markdownsCache = undefined
 		},
 		read: (src) => {
-			const resolved = resolveSource(root, src)
+			const resolved = resolveSource(root, parent, src)
 			if (!resolved) return undefined
 			return readMarkdown(resolved.absolute)
 		},
 		resolvePath(src) {
-			const resolved = resolveSource(root, src)
+			const resolved = resolveSource(root, parent, src)
 			if (!resolved) return undefined
 
 			const exists = existsSync(resolved.absolute)

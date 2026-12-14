@@ -25,7 +25,7 @@
     },
     "packages/cli": {
       "name": "@deckomd/cli",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "bin": {
         "decko": "dist/index.mjs",
       },
@@ -48,7 +48,7 @@
     },
     "packages/decko": {
       "name": "@deckomd/decko",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "dependencies": {
         "@deckomd/parser": "workspace:*",
         "@shikijs/magic-move": "^4.3.1",
@@ -84,7 +84,7 @@
     },
     "packages/parser": {
       "name": "@deckomd/parser",
-      "version": "0.1.17",
+      "version": "0.1.18",
       "dependencies": {
         "@types/hast": "^3.0.5",
         "@types/mdast": "^4.0.4",
