@@ -5,7 +5,8 @@ import YAML from 'yaml'
 
 import { Directive, ParserContext } from '../types.js'
 
-const DIRECTIVE_REGEX = /^<!--(global\s)?([\s\S]*)-->$/
+const COMMENT_REGEX = /^<!--([\s\S]*)-->$/
+const MARKER_REGEX = /^(local|global)(?=\s|$)([\s\S]*)/i
 
 export function directiveTransformer(): Transformer {
 	return (tree, vfile) => {
@@ -17,13 +18,19 @@ export function directiveTransformer(): Transformer {
 			const page = ctx.slides[node.indexGroup ?? 0]
 			if (!page) return
 
-			const match = DIRECTIVE_REGEX.exec(node.value)
-			if (!match) return
+			const comment = COMMENT_REGEX.exec(node.value)
+			if (!comment) return
 
-			const directive = parseYAML(match[2].trim())
+			const marker = MARKER_REGEX.exec(comment[1].trim())
+			if (!marker) {
+				page.note = comment[1].trim()
+				return
+			}
+
+			const directive = parseYAML(marker[2].trim())
 			if (!directive || Object.keys(directive).length === 0) return
 
-			if (match[1]) {
+			if (marker[1] === 'global') {
 				page.global = { ...page.global, ...directive }
 			} else {
 				page.directive = { ...page.directive, ...directive }

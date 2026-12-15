@@ -54,6 +54,11 @@ export class SlideContext {
 		return this.slide.pages.length
 	}
 
+	note(page = this.page) {
+		if (page < 1 || page > this.totalPage) return ''
+		return this.slide.pages[page - 1]?.note ?? ''
+	}
+
 	pageStep(page = this.page) {
 		if (page < 1 || page > this.totalPage) return 0
 		return this.slide.pages[page - 1]?.step ?? 0

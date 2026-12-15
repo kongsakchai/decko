@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { SlideContainer, SlideContent, SlideProgress, SlideProvider, SlideToolbar } from '#lib/components/index.js'
+	import {
+		SlideContainer,
+		SlideContent,
+		SlideNote,
+		SlideProgress,
+		SlideProvider,
+		SlideToolbar
+	} from '#lib/components/index.js'
 	import { setupDark, setupTheme } from '#lib/state/index.js'
 	import type { SlideComponent, SlideData } from '../types.js'
 
@@ -35,6 +42,7 @@
 		<SlideContainer>
 			<SlideContent {slide} />
 			<SlideProgress />
+			<SlideNote />
 		</SlideContainer>
 
 		<SlideToolbar />

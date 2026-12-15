@@ -42,7 +42,7 @@ export function decko(options?: Options): PreprocessorGroup {
 
 			slideData.pages.push({
 				page: slide.index + 1,
-				note: asString(directive.note),
+				note: slide.note,
 				step: asNumber(directive.step)
 			})
 

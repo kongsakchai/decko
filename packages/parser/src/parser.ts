@@ -59,7 +59,8 @@ function covertSlideResult(ctx: ParserContext, str: string, data?: Directive): S
 		return {
 			index,
 			content,
-			directive: { ...structuredClone(data), ...slide.directive }
+			directive: { ...structuredClone(data), ...slide.directive },
+			note: slide.note
 		}
 	})
 

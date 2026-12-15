@@ -17,6 +17,7 @@ interface SlideBase {
 export interface ParsedSlide extends SlideBase {
 	startAt: number
 	global?: Directive
+	note?: string
 }
 
 export interface Header {
@@ -35,6 +36,7 @@ export interface ParserContext {
 export interface SlideInfo extends SlideBase {
 	index: number
 	content: string
+	note?: string
 }
 
 export interface SlideResult {

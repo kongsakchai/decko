@@ -8,8 +8,12 @@ tags:
 
 <!--global paginate: true -->
 
-<!--
+<!--local
 layout: cover-center
+-->
+
+<!--
+<h3>Decko</h3>
 -->
 
 # Dotfiles with chezmoi
@@ -128,7 +132,7 @@ chezmoi add .zshrc
 
 ---
 
-<!-- layout: center -->
+<!--local layout: center -->
 
 ## 🛠️ เครื่องมือจัดการ Dotfiles @{ transition:fade }
 
@@ -191,7 +195,7 @@ pacman -S chezmoi
 
 ---
 
-<!-- layout: center -->
+<!--local layout: center -->
 
 ## 🧠 แนวคิดหลัก @{ transition:fade }
 
