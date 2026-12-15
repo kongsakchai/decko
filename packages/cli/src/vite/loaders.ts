@@ -35,7 +35,7 @@ export function slideLoaderPlugin(ctx: Context): Plugin {
 			const route = virtualRoutes.find((m) => m.match(id))
 			if (route) {
 				const data = route.extract(id)
-				return await route.content({ ...ctx, data })
+				return await route.content({ ...ctx, data: { ...ctx.data, ...data } })
 			}
 		}
 	}

@@ -6,7 +6,7 @@ import { VirtualContent } from './types.js'
 export const HTML_SUFFIX = '/index.html'
 
 export const virtualEntryHTML: VirtualContent = (ctx) => {
-	let module = ctx.single ?? ctx.data?.module
+	let module = ctx.single ?? ctx.data.module
 
 	if (module?.endsWith('/print')) {
 		module = createPrintModuleId(module.replace(/\/print$/, ''))

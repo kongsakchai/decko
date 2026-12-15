@@ -3,14 +3,15 @@
 	import { twMerge } from 'tailwind-merge'
 
 	interface Props {
+		glass?: boolean
 		class?: string
 		children?: Snippet
 	}
 
-	let { class: className, children }: Props = $props()
+	let { class: className, children, glass }: Props = $props()
 </script>
 
-<div class={twMerge('control', className)}>
+<div class={twMerge('control', className)} class:glass>
 	{@render children?.()}
 </div>
 
@@ -22,9 +23,14 @@
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		background-color: rgb(from var(--card) r g b);
-		/* backdrop-filter: blur(8px); */
 		color: var(--card-foreground);
 		box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+	}
+
+	.control:global(.glass .menu) {
+		background-color: rgb(from var(--card) r g b / 0.6);
+		border-color: rgb(from var(--border) r g b / 0.6);
+		backdrop-filter: blur(8px);
 	}
 
 	.control :global(.menu-btn) {
@@ -37,7 +43,7 @@
 		border-radius: var(--radius-md);
 
 		&:hover {
-			background-color: var(--accent);
+			background-color: rgb(from var(--accent) r g b / 0.8);
 			color: var(--accent-foreground);
 		}
 

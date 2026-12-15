@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { FileExplorer } from '#lib/components/index.js'
+	import { darkState } from '../state'
+
+	import { DarkModeToggle, FileExplorer } from '#lib/components/index.js'
 
 	interface Props {
 		title: string
@@ -15,14 +17,17 @@
 
 <main
 	data-theme="default"
-	class="bg-background box-border h-dvh w-full overflow-y-scroll px-6 pt-1 transition-all duration-500"
+	class:dark={darkState.isDark}
+	class="bg-background box-border h-dvh w-full overflow-y-scroll px-6 pt-1"
 >
 	<section class="flex items-center justify-between">
 		<h1>{title}</h1>
 
-		<!-- <ThemeToggle
+		<DarkModeToggle
+			isDark={darkState.isDark}
+			toggle={() => darkState.toggle()}
 			class="bg-card text-card-foreground border-border hover:bg-accent hover:text-accent-foreground border active:scale-90"
-		/> -->
+		/>
 	</section>
 
 	<FileExplorer {files} />

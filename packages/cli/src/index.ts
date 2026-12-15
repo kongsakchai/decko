@@ -66,13 +66,17 @@ program
 	.argument('[src]', 'Path to a slide file or slide directory.')
 	.option('-p, --port <port>', 'Port for the development server.', '5173')
 	.option('-r, --root <dir>', 'Root directory for resolving resources. Defaults to the target directory.')
+	.option('-t, --title <name>', 'Title for the index page heading. Defaults to the source folder name.')
 	.action((src, options) => {
 		if (!src) {
 			return program.help()
 		}
 
 		run(async () => {
-			const ctx = createContext(src, { root: options.root })
+			const ctx = createContext(src, {
+				root: options.root,
+				data: { title: options.title }
+			})
 			const server = await createServer(ctx, options)
 			setupKeyboardShortcuts(server)
 		})
@@ -85,9 +89,14 @@ program
 	.argument('<src>', 'Path to a slide file or a directory of slides.')
 	.option('-o, --outDir <dir>', 'Output directory.', 'dist_pdf')
 	.option('-r, --root <dir>', 'Root directory for resolving resources. Defaults to the target directory.')
+	.option('-t, --title <name>', 'Title for the index page heading. Defaults to the source folder name.')
 	.action((src, options) =>
 		run(async () => {
-			const ctx = createContext(src, { noEmpty: true, root: options.root })
+			const ctx = createContext(src, {
+				noEmpty: true,
+				root: options.root,
+				data: { title: options.title }
+			})
 			await exportSlides(ctx, {
 				outDir: resolveOutDir(ctx.root, options.outDir, 'dist_pdf')
 			})
@@ -104,9 +113,14 @@ program
 	.option('-s, --single', 'Bundle each deck into one self-contained HTML file (JS, CSS and assets inlined).')
 	.option('--no-index', 'Skip generating the index page.')
 	.option('-r, --root <dir>', 'Root directory for resolving resources. Defaults to the target directory.')
+	.option('-t, --title <name>', 'Title for the index page heading. Defaults to the source folder name.')
 	.action((src, options) =>
 		run(async () => {
-			const ctx = createContext(src, { noEmpty: true, root: options.root })
+			const ctx = createContext(src, {
+				noEmpty: true,
+				root: options.root,
+				data: { title: options.title }
+			})
 			await build(ctx, {
 				...options,
 				includeIndex: options.index,

@@ -12,8 +12,9 @@ export interface ResolvedPath extends RootPath {
 
 export interface Context {
 	readonly root: string
+	readonly parent: string
 	readonly single?: string
-	data?: Record<string, string>
+	data: Record<string, string>
 	markdowns(): string[]
 	invalidateMarkdowns(): void
 	read(src: string): string | undefined
@@ -22,6 +23,7 @@ export interface Context {
 }
 
 export interface ContextOptions {
+	data?: Record<string, string>
 	root?: string
 	noEmpty?: boolean
 }
@@ -50,9 +52,13 @@ export function createContext(input: string, opts: ContextOptions = {}): Context
 		get root() {
 			return root
 		},
+		get parent() {
+			return parent
+		},
 		get single() {
 			return isSingle ? path.basename(target) : undefined
 		},
+		data: { ...opts.data },
 		markdowns: () => {
 			markdownsCache ??= findMarkdowns(parent)
 			return markdownsCache

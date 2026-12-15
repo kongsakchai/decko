@@ -10,7 +10,7 @@ export function createPrintModuleId(id: string) {
 }
 
 export const virtualPrint: VirtualContent = (ctx) => {
-	const markdown = ctx.single ?? ctx.data?.markdown
+	const markdown = ctx.single ?? ctx.data.markdown
 	if (!markdown) return `<h1>404</h1>`
 	return [
 		`<script lang="ts">`,
