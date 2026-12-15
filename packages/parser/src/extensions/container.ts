@@ -169,6 +169,7 @@ export const container: Extension = {
 }
 
 function factoryContainerSequence(effects: Effects, ok: State, nok: State, endWith: (code: Code) => boolean) {
+	const prefixSize = 2
 	let size = 0
 
 	function start(code: Code) {
@@ -179,12 +180,12 @@ function factoryContainerSequence(effects: Effects, ok: State, nok: State, endWi
 
 	function more(code: Code) {
 		if (code === codes.colon) {
-			if (size >= 3) return nok(code)
+			if (size >= prefixSize) return nok(code)
 			size++
 			effects.consume(code)
 			return more
 		}
-		if (size < 3 || !endWith(code)) return nok(code)
+		if (size < prefixSize || !endWith(code)) return nok(code)
 		effects.exit('containerSequence')
 		return ok(code)
 	}

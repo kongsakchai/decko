@@ -15,7 +15,7 @@ const parser = unified()
 
 describe('container extension', async () => {
 	it('should return container', async () => {
-		const str = ':::div _invalid .class-1 .class-2 #id-1 #id-2 title=decko\n# heading\n:::'
+		const str = '::div _invalid .class-1 .class-2 #id-1 #id-2 title=decko\n# heading\n::'
 		const node = parser.parse(str)
 
 		expect(node.children).toHaveLength(1)
@@ -35,7 +35,7 @@ describe('container extension', async () => {
 	})
 
 	it('should return multiple container', async () => {
-		const str = ':::div\n\n:::div\n\nhhhhh\n\n:::\n\n:::'
+		const str = '::div\n\n::div\n\nhhhhh\n\n::\n\n::'
 
 		const node = parser.parse(str)
 
@@ -59,7 +59,7 @@ describe('container extension', async () => {
 	})
 
 	it('should still return container, even if the syntax is incomplete.', async () => {
-		const testcase = [':::div', ':::div\n', ':::div\ndecko']
+		const testcase = ['::div', '::div\n', '::div\ndecko']
 
 		for (const str of testcase) {
 			const node = parser.parse(str)
@@ -71,7 +71,7 @@ describe('container extension', async () => {
 	})
 
 	it('should return undefined when syntax invalid', async () => {
-		const testcase = ['::::div', '::div', ':::']
+		const testcase = [':::div', ':div', '::']
 
 		for (const str of testcase) {
 			const node = parser.parse(str)
@@ -81,8 +81,8 @@ describe('container extension', async () => {
 		}
 	})
 
-	it('should treat bare ::: as closing fence, not opening fence', async () => {
-		const str = ':::\n# heading\n:::'
+	it('should treat bare :: as closing fence, not opening fence', async () => {
+		const str = '::\n# heading\n::'
 
 		const node = parser.parse(str)
 
@@ -93,7 +93,7 @@ describe('container extension', async () => {
 	})
 
 	it('should return default container when only attributes are provided', async () => {
-		const str = '::: _invalid .class-1 .class-2 #id-1 #id-2 title=decko\n# heading\n:::'
+		const str = ':: _invalid .class-1 .class-2 #id-1 #id-2 title=decko\n# heading\n::'
 
 		const node = parser.parse(str)
 
