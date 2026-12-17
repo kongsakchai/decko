@@ -9,10 +9,11 @@
 
 	interface Props {
 		children?: Snippet
+		outsizeZoom?: Snippet
 		class?: string
 	}
 
-	let { children, class: className }: Props = $props()
+	let { children, class: className, outsizeZoom }: Props = $props()
 
 	const view = ViewContext.get()
 
@@ -38,6 +39,8 @@
 	>
 		{@render children?.()}
 	</div>
+
+	{@render outsizeZoom?.()}
 </div>
 
 <style lang="postcss">

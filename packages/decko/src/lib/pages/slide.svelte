@@ -1,12 +1,5 @@
 <script lang="ts">
-	import {
-		SlideContainer,
-		SlideContent,
-		SlideNote,
-		SlideProgress,
-		SlideProvider,
-		SlideToolbar
-	} from '#lib/components/index.js'
+	import { SlideContainer, SlideContent, SlideProgress, SlideProvider, SlideToolbar } from '#lib/components/index.js'
 	import { setupDark, setupTheme } from '#lib/state/index.js'
 	import type { SlideComponent, SlideData } from '../types.js'
 
@@ -41,8 +34,10 @@
 	<SlideProvider {data} {width} {height} {viewWidth} {viewHeight}>
 		<SlideContainer>
 			<SlideContent {slide} />
-			<SlideProgress />
-			<SlideNote />
+
+			{#snippet outsizeZoom()}
+				<SlideProgress />
+			{/snippet}
 		</SlideContainer>
 
 		<SlideToolbar />

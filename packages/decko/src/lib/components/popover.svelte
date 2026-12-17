@@ -25,7 +25,7 @@
 	}
 </script>
 
-<button {title} popovertarget="{title}-panel" class={triggerClass} style:anchor-name="--anchor-{title}">
+<button {title} popovertarget="{title}-panel" class="anchor {triggerClass}" style:--anchor="--anchor-{title}">
 	{@render trigger()}
 </button>
 
@@ -41,25 +41,35 @@
 </div>
 
 <style lang="postcss">
+	.anchor::before {
+		position: absolute;
+		content: '';
+		top: 50%;
+		left: 50%;
+		anchor-name: var(--anchor);
+	}
+
 	.panel {
 		position: fixed;
-		scale: 100%;
+		scale: 1;
 		opacity: 1;
 		position-area: top;
 		transition-property: display, opacity, scale;
-		transition-duration: 400ms;
-		transition-timing-function: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+		transition-behavior: allow-discrete;
+		transition-duration: 300ms;
+		transition-timing-function: cubic-bezier(0.2, 1.1, 0.3, 1.15);
 
 		&:not(:popover-open) {
 			display: none;
-			scale: 0%;
+			scale: 0.8;
 			opacity: 0;
-			transition-behavior: allow-discrete;
+			transition-duration: 150ms;
+			transition-timing-function: ease-in;
 		}
 
 		@starting-style {
 			&:popover-open {
-				scale: 0%;
+				scale: 0.8;
 				opacity: 0;
 			}
 		}

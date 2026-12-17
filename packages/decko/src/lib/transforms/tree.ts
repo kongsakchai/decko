@@ -14,8 +14,8 @@ export const hoistExtension: PostExtension = {
 		if (ctx.parents.length < 2) return
 
 		const node = ctx.node as RootContent
-		const parent = ctx.parents[ctx.parents.length - 1]
-		const grand = ctx.parents[ctx.parents.length - 2]
+		const parent = ctx.parents.at(-1)!
+		const grand = ctx.parents.at(-2)!
 
 		const index = parent.children.indexOf(node)
 		const grandIndex = grand.children.indexOf(parent as RootContent)

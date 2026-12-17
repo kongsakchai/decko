@@ -26,9 +26,9 @@ Check Step @{ step-3="bg-red-500" }
 
 ---
 
-::: .h-[1280px]
+:: .h-[1280px]
 
-:::
+::
 
 555
 
@@ -54,7 +54,7 @@ Check Step @{ step-3="bg-red-500" }
 
 ## 😫 ปัญหาของ Dotfiles @{ transition:fade }
 
-:::split split="2, 2" split-gap=1rem
+::split split="2, 2" split-gap=1rem
 
 **🌀 กระจัดกระจาย**
 
@@ -72,7 +72,7 @@ Check Step @{ step-3="bg-red-500" }
 
 แก้มือ ๆ ทีละเครื่อง เสี่ยงเซ็ตติงไม่ตรงกัน แถมกลัวพลาดพังทั้งเครื่อง @{ .opacity-0 step-4="opacity-100" }
 
-:::
+::
 
 ---
 
@@ -80,7 +80,7 @@ Check Step @{ step-3="bg-red-500" }
 
 ## 🕰️ วิธีแบบดั้งเดิม @{ transition:fade }
 
-:::split split=3 split-gap=1rem
+::split split=3 split-gap=1rem
 
 **📋 สำรองด้วยมือ** @{ transition:fade }
 
@@ -109,7 +109,7 @@ alias config='/usr/bin/git
 
 ดีขึ้นมาก แต่ยังจัดการสิทธิ / secret ไม่ได้ @{ .opacity-0 step-3="opacity-100" }
 
-:::
+::
 
 > Ref: <https://www.atlassian.com/git/tutorials/dotfiles> @{ transition:fade }
 
@@ -137,10 +137,10 @@ chezmoi add .zshrc
 ## 🛠️ เครื่องมือจัดการ Dotfiles @{ transition:fade }
 
 | Tool        | จุดเด่น                            |
-| ----------- | ---------------------------------- |
-| GNU Stow    | จัดการ symlink จากโฟลเดอร์เดียว    |
+| ----------- | -------------------------------- |
+| GNU Stow    | จัดการ symlink จากโฟลเดอร์เดียว     |
 | **chezmoi** | **ครบเครื่อง + template + secret** |
-| Nix         | จัดการทั้งระบบเลย (อีกขั้น)        |
+| Nix         | จัดการทั้งระบบเลย (อีกขั้น)            |
 
 ---
 
@@ -148,7 +148,7 @@ chezmoi add .zshrc
 
 dotfiles manager ที่เขียนด้วย **Go** @{ transition:fade }
 
-:::split split=2 split-gap=2rem
+::split split=2 split-gap=2rem
 
 **📥 บันทึกง่าย** @{ transition:fade }
 
@@ -162,7 +162,7 @@ dotfiles manager ที่เขียนด้วย **Go** @{ transition:fade 
 - จัดการ secret ผ่าน pass / 1Password / Bitwarden / age
 - ใช้ได้ทั้ง Linux / macOS / Windows
 
-:::
+::
 
 > <https://www.chezmoi.io/> @{ transition:fade }
 
@@ -170,7 +170,7 @@ dotfiles manager ที่เขียนด้วย **Go** @{ transition:fade 
 
 ## ⚙️ ติดตั้ง @{ transition:fade }
 
-:::split split=2 split-gap=1rem
+::split split=2 split-gap=1rem
 
 **🍎 macOS / Linux** @{ transition:fade }
 
@@ -191,7 +191,7 @@ winget install twpayne.chezmoi
 pacman -S chezmoi
 ```
 
-:::
+::
 
 ---
 
@@ -207,7 +207,7 @@ flowchart LR
     S -- chezmoi apply --> H[Home เครื่องใหม่]
 ```
 
-:::split split=2 split-gap=2rem
+::split split=2 split-gap=2rem
 
 **Source state** @{ transition:fade }
 
@@ -217,13 +217,13 @@ flowchart LR
 
 สิ่งที่ควรเกิดขึ้นบนเครื่องจริง @{ transition:fade }
 
-:::
+::
 
 ---
 
 ## ⌨️ คำสั่งที่ควรรู้ @{ transition:fade }
 
-:::split split="1 1" split-gap=2rem
+::split split="1 1" split-gap=2rem
 
 ```sh
 chezmoi add ~/.zshrc      # add
@@ -242,7 +242,7 @@ chezmoi managed           # managed
 - `update` = pull + apply ในคำสั่งเดียว
 - `managed` ไว้ดูว่า chezmoi ถือครองไฟล์อะไรบ้าง
 
-:::
+::
 
 ---
 
@@ -273,7 +273,7 @@ chezmoi apply
 
 ## 🗂️ โครงสร้าง Source ของ chezmoi @{ transition:fade }
 
-:::split split=2 split-gap=2rem
+::split split=2 split-gap=2rem
 
 ```sh
 dotfiles
@@ -297,7 +297,7 @@ dotfiles
 - `run_once_` → รันแค่ครั้งแรก
 - ชื่อใน repo คือ "สิ่งที่ควรจะเป็น" ไม่ใช่ที่อยู่จริงของไฟล์
 
-:::
+::
 
 ---
 
@@ -305,7 +305,7 @@ dotfiles
 
 คอนฟิกชุดเดียว แต่แต่ละเครื่องได้ค่าที่ไม่เหมือนกัน @{ transition:fade }
 
-:::split split="1 1" split-gap=2rem
+::split split="1 1" split-gap=2rem
 
 ```go
 {{ if eq .chezmoi.hostname "office-laptop" }}
@@ -321,7 +321,7 @@ dotfiles
 - ใช้ `chezmoi.hostname`, `chezmoi.os`, `chezmoi.username` ได้เลย
 - ไฟล์ที่เป็น template ลงท้ายด้วย `.tmpl` เช่น `dot_gitconfig.tmpl`
 
-:::
+::
 
 ---
 
@@ -329,7 +329,7 @@ dotfiles
 
 ข้อมูลลับไม่ควรอยู่ใน git ตรง ๆ @{ transition:fade }
 
-:::split split=2 split-gap=2rem
+::split split=2 split-gap=2rem
 
 **ผู้ให้บริการ secret** @{ transition:fade }
 
@@ -350,7 +350,7 @@ chezmoi add --encrypt \
 chezmoi apply
 ```
 
-:::
+::
 
 ---
 

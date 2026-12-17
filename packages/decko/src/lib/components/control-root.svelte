@@ -43,12 +43,13 @@
 		border-radius: var(--radius-md);
 
 		&:hover {
-			background-color: rgb(from var(--accent) r g b / 0.8);
+			background-color: rgb(from var(--accent) r g b);
 			color: var(--accent-foreground);
 		}
 
 		&:active {
-			transform: scale(0.9);
+			/* transform: scale(0.9); */
+			scale: 0.9;
 		}
 	}
 </style>

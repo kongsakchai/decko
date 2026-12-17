@@ -18,7 +18,7 @@
 	<Popover
 		title="settings"
 		triggerClass="menu-btn"
-		contentClass="bottom-4 bg-card text-card-foreground border-border rounded-md border"
+		contentClass="bottom-8 bg-card text-card-foreground border-border rounded-md border"
 	>
 		{#snippet trigger()}
 			<BurgerIcon />
