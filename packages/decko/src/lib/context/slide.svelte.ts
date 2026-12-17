@@ -14,14 +14,14 @@ export enum Action {
 const [get, set] = createContext<SlideContext>()
 
 export class SlideContext {
-	slide = $state<SlideData>({ title: '', pages: [] })
+	readonly data: SlideData
 
 	#page = $state(1)
 	#step = $state(0)
 	#action = $state<Action>(Action.NEXT)
 
 	constructor(slide: SlideData) {
-		this.slide = slide
+		this.data = slide
 
 		if (isBrowser() && window.location.hash) {
 			const page = Number.parseInt(window.location.hash.slice(1))
@@ -51,17 +51,17 @@ export class SlideContext {
 		return this.#action
 	}
 	get totalPage() {
-		return this.slide.pages.length
+		return this.data.pages.length
 	}
 
 	note(page = this.page) {
 		if (page < 1 || page > this.totalPage) return ''
-		return this.slide.pages[page - 1]?.note ?? ''
+		return this.data.pages[page - 1]?.note ?? ''
 	}
 
 	pageStep(page = this.page) {
 		if (page < 1 || page > this.totalPage) return 0
-		return this.slide.pages[page - 1]?.step ?? 0
+		return this.data.pages[page - 1]?.step ?? 0
 	}
 
 	goto(page: number, step = 0, action = Action.JUMP) {

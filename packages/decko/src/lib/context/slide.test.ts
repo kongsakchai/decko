@@ -79,7 +79,7 @@ describe('SlideContext', () => {
 	it('should create a context with default values', () => {
 		const ctx = createContext()
 
-		expect(ctx.slide.title).toBe('Test')
+		expect(ctx.data.title).toBe('Test')
 		expect(ctx.page).toBe(1)
 		expect(ctx.step).toBe(0)
 		expect(ctx.action).toBe(Action.NEXT)

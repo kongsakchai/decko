@@ -4,6 +4,7 @@ tags:
     - dotfiles
     - chezmoi
     - slide
+ui: glass
 ---
 
 <!--global paginate: true -->
@@ -137,10 +138,10 @@ chezmoi add .zshrc
 ## 🛠️ เครื่องมือจัดการ Dotfiles @{ transition:fade }
 
 | Tool        | จุดเด่น                            |
-| ----------- | -------------------------------- |
-| GNU Stow    | จัดการ symlink จากโฟลเดอร์เดียว     |
+| ----------- | ---------------------------------- |
+| GNU Stow    | จัดการ symlink จากโฟลเดอร์เดียว    |
 | **chezmoi** | **ครบเครื่อง + template + secret** |
-| Nix         | จัดการทั้งระบบเลย (อีกขั้น)            |
+| Nix         | จัดการทั้งระบบเลย (อีกขั้น)        |
 
 ---
 

@@ -7,7 +7,7 @@ import { assetsLinkExtension, getAssetImports } from './transforms/assets.js'
 import { toBackgroundStyles } from './transforms/background.js'
 import { codeContainer, codeHighlighter } from './transforms/code.js'
 import { pageContent, scriptContent, styleContent } from './transforms/contents.js'
-import { headingExtension } from './transforms/header.js'
+import { headingExtension } from './transforms/heading.js'
 import { resolvePaginate } from './transforms/paginate.js'
 import { splitContainerExtension, toSplitStyles } from './transforms/split.js'
 import { stepExtension } from './transforms/step.js'
@@ -30,12 +30,11 @@ export function decko(options?: Options): PreprocessorGroup {
 		const { body, metadata } = extractFrontmatter(markdown)
 		const slide = await parser.parse(body, metadata)
 
-		console.log(slide.data)
-
 		const slideData: SlideData = {
 			...metadata,
 			title: asString(metadata.title, 'Decko'),
-			pages: []
+			pages: [],
+			heading: slide.data.heading
 		}
 
 		let page = { show: false, current: 0 }
