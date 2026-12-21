@@ -54,7 +54,7 @@
 		scale: 1;
 		opacity: 1;
 		position-area: top;
-		transition-property: display, opacity, scale;
+		transition-property: display, opacity, scale, overlay;
 		transition-behavior: allow-discrete;
 		transition-duration: 300ms;
 		transition-timing-function: cubic-bezier(0.2, 1.1, 0.3, 1.15);

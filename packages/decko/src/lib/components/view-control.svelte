@@ -1,28 +1,23 @@
 <script lang="ts">
 	import { scale } from 'svelte/transition'
 
-	import { ViewContext } from '#lib/context/index.js'
 	import { FullscreenIcon, NormalscreenIcon, ZoomIcon } from '#lib/icons/index.js'
 
 	import Popover from './popover.svelte'
 
-	const view = ViewContext.get()
-
-	let fullscreen = $state(false)
-
-	function toggleFullScreen() {
-		if (!document.fullscreenElement) {
-			fullscreen = true
-			document.documentElement.requestFullscreen()
-		} else {
-			fullscreen = false
-			document.exitFullscreen()
-		}
+	interface Props {
+		fullscreen: boolean
+		onFullscreen?: () => void
+		minZoom: number
+		maxZoom: number
+		zoom: number
 	}
+
+	let { fullscreen, onFullscreen, zoom = $bindable(1), minZoom, maxZoom }: Props = $props()
 </script>
 
 <div class="menu">
-	<button onclick={toggleFullScreen} title="fullscreen" class="menu-btn">
+	<button onclick={() => onFullscreen?.()} title="fullscreen" class="menu-btn">
 		{#if fullscreen}
 			<span class="absolute top-0 left-0 h-full w-full content-center" transition:scale={{ opacity: 80 }}>
 				<NormalscreenIcon />
@@ -46,8 +41,8 @@
 		{/snippet}
 
 		{#snippet content()}
-			<input type="range" class="w-40" min={view.minZoom} max={view.maxZoom} step="0.01" bind:value={view.zoom} />
-			<span class="w-10 text-right text-sm">{Math.round(view.zoom * 100)}%</span>
+			<input type="range" class="w-40" min={minZoom} max={maxZoom} step="0.01" bind:value={zoom} />
+			<span class="w-10 text-right text-sm">{Math.round(zoom * 100)}%</span>
 		{/snippet}
 	</Popover>
 </div>

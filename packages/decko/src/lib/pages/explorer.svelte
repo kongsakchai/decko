@@ -18,16 +18,14 @@
 <main
 	data-theme="default"
 	class:dark={darkState.isDark}
-	class="bg-background box-border h-dvh w-full overflow-y-scroll px-6 pt-1"
+	class="ui bg-background box-border h-dvh w-full overflow-y-scroll px-6 pt-1 transition-[background]"
 >
 	<section class="flex items-center justify-between">
 		<h1>{title}</h1>
 
-		<DarkModeToggle
-			isDark={darkState.isDark}
-			toggle={() => darkState.toggle()}
-			class="bg-card text-card-foreground border-border hover:bg-accent hover:text-accent-foreground border active:scale-90"
-		/>
+		<div class="menu">
+			<DarkModeToggle bind:isDark={darkState.isDark} class="menu-btn" />
+		</div>
 	</section>
 
 	<FileExplorer {files} />

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { DownloadIcon } from '#lib/icons/index.js'
 	import { darkState, parseDark, themeState } from '#lib/state/index.js'
-	import ControlRoot from './control-root.svelte'
 	import DarkModeToogle from './dark-mode-toogle.svelte'
 	import ThemeSelector from './theme-selector.svelte'
 
@@ -12,11 +11,11 @@
 	let { onPrint }: Prop = $props()
 </script>
 
-<ControlRoot class="fixed top-0 left-0 flex gap-4 p-6">
+<div class="fixed top-0 left-0 flex gap-4 p-6">
 	<div class="menu">
 		<DarkModeToogle
 			class="menu-btn"
-			toggle={() => darkState.setOverride(parseDark(!darkState.isDark))}
+			onChange={() => darkState.setOverride(parseDark(!darkState.isDark))}
 			isDark={darkState.isDark}
 		/>
 
@@ -37,4 +36,4 @@
 			<DownloadIcon />
 		</button>
 	</div>
-</ControlRoot>
+</div>

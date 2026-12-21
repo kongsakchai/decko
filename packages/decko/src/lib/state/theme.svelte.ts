@@ -5,7 +5,7 @@ import { asString, asStringArray } from '#lib/utils.js'
 import { PersistedState } from './persisted.svelte.js'
 
 export class Theme {
-	#persisted = new PersistedState<string>('deck-theme', 'default')
+	readonly #persisted = new PersistedState<string>('deck-theme', 'default')
 	#override = $state<string>()
 	#list = $state<string[]>([])
 

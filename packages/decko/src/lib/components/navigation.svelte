@@ -1,22 +1,28 @@
 <script lang="ts">
-	import { SlideContext } from '#lib/context/index.js'
 	import { ArrowLeftIcon, ArrowRightIcon } from '#lib/icons/index.js'
 
-	const slide = SlideContext.get()
+	interface Props {
+		page: number
+		totalPage: number
+		previous(): void
+		next(): void
+	}
+
+	let { previous, next, page, totalPage }: Props = $props()
 </script>
 
 <div class="menu">
-	<button onclick={() => slide.previous()} title="previous button" class="menu-btn">
+	<button onclick={previous} title="previous button" class="menu-btn">
 		<ArrowLeftIcon />
 	</button>
 	<div class=" border-border border-l"></div>
 	<button title="paginate button">
 		<p class="text-card-foreground m-0 min-w-21 px-2 text-center text-sm font-medium tabular-nums">
-			{slide.page} / {slide.totalPage}
+			{page} / {totalPage}
 		</p>
 	</button>
 	<div class=" border-border border-l"></div>
-	<button onclick={() => slide.next()} title="next button" class="menu-btn">
+	<button onclick={next} title="next button" class="menu-btn">
 		<ArrowRightIcon />
 	</button>
 </div>

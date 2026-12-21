@@ -60,14 +60,6 @@
 			"svelte": "./dist/pages/index.js",
 			"import": "./dist/pages/index.js"
 		},
-		"./context": {
-			"types": "./dist/context/index.d.ts",
-			"import": "./dist/context/index.js"
-		},
-		"./state": {
-			"types": "./dist/state/index.d.ts",
-			"import": "./dist/state/index.js"
-		},
 		"./logic/*": {
 			"types": "./dist/logic/*.d.ts",
 			"import": "./dist/logic/*.js"

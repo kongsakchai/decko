@@ -6,15 +6,18 @@
 
 	interface Props {
 		isDark: boolean
-		toggle: () => void
 		class?: string
+		onChange?: (dark: boolean) => void
 	}
 
-	let { class: className, isDark, toggle }: Props = $props()
+	let { class: className, isDark = $bindable(false), onChange }: Props = $props()
 </script>
 
 <button
-	onclick={() => toggle()}
+	onclick={() => {
+		isDark = !isDark
+		onChange?.(isDark)
+	}}
 	title="switch-theme"
 	class={twMerge('relative h-8.5 w-8.5 appearance-none overflow-hidden rounded-md', className)}
 >

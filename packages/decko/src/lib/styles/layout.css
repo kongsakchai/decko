@@ -1,0 +1,24 @@
+/* Layout */
+
+[layout~='full'] {
+	padding: 0rem;
+}
+
+[layout^='center'] {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+}
+
+[layout^='cover'] {
+	display: grid;
+	align-content: center;
+	font-size: 1.5em;
+}
+
+[layout^='cover-center'] {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	font-size: 1.5em;
+}

@@ -19,18 +19,22 @@ export class DarkMode {
 		}
 	}
 
-	get current(): Mode {
+	get #current(): Mode {
 		return this.#override ?? this.#persisted.current
 	}
 
 	get isDark() {
-		return this.current === 'dark'
+		return this.#current === 'dark'
+	}
+
+	set isDark(val: boolean) {
+		this.#persisted.current = parseDark(val)!
+		this.#override = undefined
+		this.#apply()
 	}
 
 	toggle() {
-		this.#persisted.current = parseDark(!this.isDark)!
-		this.#override = undefined
-		this.#apply()
+		this.isDark = !this.isDark
 	}
 
 	setOverride(v: Mode | undefined) {

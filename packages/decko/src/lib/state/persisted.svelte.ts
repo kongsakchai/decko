@@ -4,11 +4,11 @@ import { on } from 'svelte/events'
 import { createSubscriber } from 'svelte/reactivity'
 
 export class PersistedState<T> {
-	#key: string
-	#fallback: T
+	readonly #key: string
+	readonly #fallback: T
 
-	#storage?: Storage
-	#subscribe?: () => void
+	readonly #storage?: Storage
+	readonly #subscribe?: () => void
 	#update?: () => void
 
 	constructor(key: string, fallback: T) {
