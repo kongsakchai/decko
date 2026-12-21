@@ -5,7 +5,7 @@ import type { Code, Construct, Effects, Extension, State, TokenizeContext } from
 
 import { nonLazyPartialTokenizer, partialBlankLineTokenizer } from './line.js'
 
-// Fallback HTML flow for custom/component tags.
+// Fallback HTML flow for component/custom-element tags.
 // Standard HTML blocks are handled by micromark's built-in htmlFlow first;
 // `add: 'after'` lets this run only when the built-in construct rejects a tag.
 
@@ -46,8 +46,18 @@ const componentFlowTokenizer: Construct = {
 				code === codes.eof ||
 				markdownLineEndingOrSpace(code)
 			) {
-				const name = String.fromCodePoint(...tagName).toLowerCase()
-				if (htmlRawNames.includes(name) || htmlBlockNames.includes(name)) return nok(code)
+				const name = String.fromCodePoint(...tagName)
+				const lower = name.toLowerCase()
+				const first = tagName[0] ?? 0
+				const isComponent = first >= codes.uppercaseA && first <= codes.uppercaseZ
+				const isCustomElement = tagName.includes(codes.dash)
+				if (
+					htmlRawNames.includes(lower) ||
+					htmlBlockNames.includes(lower) ||
+					(!isComponent && !isCustomElement)
+				) {
+					return nok(code)
+				}
 
 				// Do not support complete HTML when interrupting (CommonMark 4.6 "HTML blocks"):
 				// types 1–6 may interrupt a paragraph, but type 7 (a complete tag like

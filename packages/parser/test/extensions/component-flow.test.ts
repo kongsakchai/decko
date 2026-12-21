@@ -413,6 +413,50 @@ describe('component flow extension', async () => {
 		})
 	})
 
+	describe('standard inline HTML', () => {
+		it('should keep blank-line separated buttons as paragraphs', () => {
+			const node = parser.parse(
+				'<button class="btn">Default</button>\n\n<button class="btn primary">Primary</button>\n\n<button class="btn secondary">Secondary</button>'
+			)
+
+			expect(node.children).toHaveLength(3)
+			for (const child of node.children) {
+				expect(child).toMatchObject({ type: 'paragraph' })
+			}
+		})
+
+		it('should parse markdown inside inline HTML', () => {
+			const node = parser.parse('<span>**bold**</span>')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({
+				type: 'paragraph',
+				children: [
+					{ type: 'html', value: '<span>' },
+					{ type: 'strong', children: [{ type: 'text', value: 'bold' }] },
+					{ type: 'html', value: '</span>' }
+				]
+			})
+		})
+
+		it('should not treat lowercase tag with svelte attr as flow HTML', () => {
+			const node = parser.parse('<button onclick={() => count++}>+1</button>')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({ type: 'paragraph' })
+		})
+
+		it('should return flow HTML for custom element with dash', () => {
+			const node = parser.parse('<my-widget>foo</my-widget>')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({
+				type: 'html',
+				value: '<my-widget>foo</my-widget>'
+			})
+		})
+	})
+
 	it('should return paragraph when invalid syntax', () => {
 		const testcase = ['<!9', '<!- ', '<![CD ', '<@', '<d@', '<div/@']
 
