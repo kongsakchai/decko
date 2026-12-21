@@ -2,16 +2,16 @@ import markdown from 'remark-parse'
 import { unified } from 'unified'
 import { describe, expect, it } from 'vitest'
 
-import { htmlFlow } from '../../src/extensions/html-flow.js'
+import { componentFlow } from '../../src/extensions/component-flow.js'
 import { addMicromarkExtensions } from '../../src/extensions/index.js'
 
 const parser = unified()
 	.use(markdown)
 	.use(function (this) {
-		addMicromarkExtensions(this, htmlFlow)
+		addMicromarkExtensions(this, componentFlow)
 	})
 
-describe('html flow extension', async () => {
+describe('component flow extension', async () => {
 	describe('type 1 - raw', () => {
 		it('should return script tag', async () => {
 			const node = parser.parse('<script type="module">\n\nlet data = $state<string>("10")\n\n</script>')

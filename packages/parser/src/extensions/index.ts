@@ -4,9 +4,9 @@ import { Processor } from 'unified'
 
 import { attributeBlock, attributeBlockFromMarkdown } from './attribute-block.js'
 import { attributeFromMarkdown } from './attribute.js'
+import { componentFlow } from './component-flow.js'
 import { container, containerFromMarkdown } from './container.js'
 import { highlight, highlightFromMarkdown } from './highlight.js'
-import { htmlFlow } from './html-flow.js'
 import { htmlText } from './html-text.js'
 import { imageAttribute, imageAttributeFromMarkdown } from './image-attribute.js'
 import { subscript, subscriptFromMarkdown } from './subscript.js'
@@ -31,7 +31,7 @@ export function deckoExtension(this: Processor) {
 		highlight,
 		subscript,
 		superscript,
-		htmlFlow,
+		componentFlow,
 		htmlText,
 		svelteBlock,
 		attributeBlock,
