@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { SlideContainer, SlideContent, SlideProgress, SlideProvider, SlideToolbar } from '#lib/components/index.js'
+	import {
+		Overview,
+		SlideContainer,
+		SlideContent,
+		SlideProgress,
+		SlideProvider,
+		SlideToolbar
+	} from '#lib/components/index.js'
 	import { setupDark, setupTheme } from '#lib/state/index.js'
 	import type { SlideComponent, SlideData } from '../types.js'
 
@@ -10,7 +17,7 @@
 		height?: number
 	}
 
-	const { data, slide, width = 1280, height = 720 }: Props = $props()
+	const { data, slide: Slide, width = 1280, height = 720 }: Props = $props()
 
 	function setupSlide() {
 		setupTheme(data)
@@ -33,7 +40,7 @@
 >
 	<SlideProvider {data} {width} {height} {viewWidth} {viewHeight}>
 		<SlideContainer>
-			<SlideContent {slide} />
+			<SlideContent slide={Slide} />
 
 			{#snippet outsizeZoom()}
 				<SlideProgress />
@@ -41,5 +48,7 @@
 		</SlideContainer>
 
 		<SlideToolbar />
+
+		<Overview slide={Slide} />
 	</SlideProvider>
 </main>

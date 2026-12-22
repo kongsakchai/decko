@@ -13,5 +13,7 @@ export { default as SlideProgress } from './slide-progress.svelte'
 export { default as SlideProvider } from './slide-provider.svelte'
 export { default as SlideToolbar } from './slide-toolbar.svelte'
 
+export { default as Overview } from './overview.svelte'
+
 export { default as PreviewContainer } from './preview-container.svelte'
 export { default as PrintToolbar } from './print-toolbar.svelte'

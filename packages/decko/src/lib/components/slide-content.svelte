@@ -12,4 +12,4 @@
 	const view = ViewContext.get()
 </script>
 
-<SlideContent page={slide.page} step={slide.step} slideScale={view.effectiveScale * scaleState.current} />
+<SlideContent page={slide.page} step={slide.step} slideScale={view.effectiveScale * scaleState.slide} />
