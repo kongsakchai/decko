@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { onBrowser } from './events.js'
+import { onBrowser } from './browser.js'
 
 describe('onBrowser', () => {
 	afterEach(() => {

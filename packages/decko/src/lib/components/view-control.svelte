@@ -1,23 +1,40 @@
 <script lang="ts">
 	import { scale } from 'svelte/transition'
 
-	import { FullscreenIcon, NormalscreenIcon, ZoomIcon } from '#lib/icons/index.js'
+	import { FullscreenIcon, NormalscreenIcon, Overview, ZoomIcon } from '#lib/icons/index.js'
 
+	import { OPEN_OVERVIEW } from '#lib/const.ts'
+	import { onMount } from 'svelte'
+	import { on } from 'svelte/events'
+	import { EventContext, ViewContext } from '../context/index.js'
 	import Popover from './popover.svelte'
 
-	interface Props {
-		fullscreen: boolean
-		onFullscreen?: () => void
-		minZoom: number
-		maxZoom: number
-		zoom: number
-	}
+	const view = ViewContext.get()
+	const openOverview = EventContext.event(OPEN_OVERVIEW)
 
-	let { fullscreen, onFullscreen, zoom = $bindable(1), minZoom, maxZoom }: Props = $props()
+	let fullscreen = $state(false)
+
+	onMount(() => {
+		const off = on(window, 'fullscreenchange', () => {
+			fullscreen = document.fullscreenElement != null
+		})
+
+		return () => {
+			off()
+		}
+	})
+
+	async function toggleFullScreen() {
+		if (!document.fullscreenElement) {
+			await document.documentElement.requestFullscreen()
+		} else {
+			await document.exitFullscreen()
+		}
+	}
 </script>
 
 <div class="menu">
-	<button onclick={() => onFullscreen?.()} title="fullscreen" class="menu-btn">
+	<button onclick={toggleFullScreen} title="fullscreen" class="menu-btn">
 		{#if fullscreen}
 			<span class="absolute top-0 left-0 h-full w-full content-center" transition:scale={{ opacity: 80 }}>
 				<NormalscreenIcon />
@@ -41,8 +58,14 @@
 		{/snippet}
 
 		{#snippet content()}
-			<input type="range" class="w-40" min={minZoom} max={maxZoom} step="0.01" bind:value={zoom} />
-			<span class="w-10 text-right text-sm">{Math.round(zoom * 100)}%</span>
+			<input type="range" class="w-40" min={view.minZoom} max={view.maxZoom} step="0.01" bind:value={view.zoom} />
+			<span class="w-10 text-right text-sm">{Math.round(view.zoom * 100)}%</span>
 		{/snippet}
 	</Popover>
+
+	<div class=" divide-y"></div>
+
+	<button onclick={() => openOverview()} title="overview" class="menu-btn">
+		<Overview />
+	</button>
 </div>

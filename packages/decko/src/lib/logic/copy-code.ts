@@ -1,4 +1,4 @@
-import { isBrowser } from './events.js'
+import { isBrowser } from './browser.js'
 
 export function registerCopyCode() {
 	if (!isBrowser()) return

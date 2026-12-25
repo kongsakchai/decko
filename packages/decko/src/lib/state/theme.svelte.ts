@@ -1,4 +1,4 @@
-import { isBrowser } from '#lib/logic/events.js'
+import { isBrowser } from '#lib/logic/browser.js'
 import type { SlideData } from '#lib/types.js'
 import { asString, asStringArray } from '#lib/utils.js'
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { PreviewContainer } from '#lib/components/index.js'
 	import PrintToolbar from '#lib/components/print-toolbar.svelte'
-	import { isBrowser } from '#lib/logic/events.js'
+	import { isBrowser } from '#lib/logic/browser.js'
 	import { usePrint } from '#lib/logic/use-print.svelte.js'
 
 	import { darkState, setupDark, setupTheme, themeState } from '#lib/state/index.js'

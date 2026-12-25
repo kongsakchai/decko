@@ -24,21 +24,14 @@
 		setupDark(data)
 	}
 	setupSlide()
-
-	let viewWidth = $state(0)
-	let viewHeight = $state(0)
 </script>
 
 <svelte:head>
 	<title>{data.title}</title>
 </svelte:head>
 
-<main
-	class="relative h-full w-full overflow-hidden bg-[#242424] transition-all dark:bg-black"
-	bind:clientWidth={viewWidth}
-	bind:clientHeight={viewHeight}
->
-	<SlideProvider {data} {width} {height} {viewWidth} {viewHeight}>
+<main class="relative h-full w-full overflow-hidden bg-[#242424] transition-all dark:bg-black">
+	<SlideProvider {data} {width} {height}>
 		<SlideContainer>
 			<SlideContent slide={Slide} />
 
