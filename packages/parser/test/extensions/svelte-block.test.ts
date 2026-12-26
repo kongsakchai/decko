@@ -81,7 +81,7 @@ describe('svelte block extension', async () => {
 	})
 
 	it('should return paragraph when invalid syntax', async () => {
-		const testcase = ['{#if ', '{#jack}', '{#1f', '{', '{$']
+		const testcase = ['{#if ', '{#jack}', '{#1f', '{', '{$', '{hello}']
 
 		for (const t of testcase) {
 			const node = parser.parse(t)
@@ -92,5 +92,19 @@ describe('svelte block extension', async () => {
 				children: [{ type: 'text', value: t.trim() }]
 			})
 		}
+	})
+
+	it('should return const/let block', () => {
+		const node = parser.parse('{let a = 10}\n{const b = 10}')
+
+		expect(node.children).toHaveLength(2)
+		expect(node.children[0]).toMatchObject({
+			type: 'html',
+			value: '{let a = 10}'
+		})
+		expect(node.children[1]).toMatchObject({
+			type: 'html',
+			value: '{const b = 10}'
+		})
 	})
 })

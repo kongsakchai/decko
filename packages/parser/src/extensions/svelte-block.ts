@@ -9,6 +9,7 @@ const NUMBER_SIGN_BLOCK = new Set(['if', 'each', 'key', 'await', 'snippet'])
 const COLON_BLOCK = new Set(['else', 'then', 'catch', 'final'])
 const SLASH_BLOCK = new Set(['if', 'each', 'await', 'key', 'snippet'])
 const AT_SIGN_BLOCK = new Set(['render', 'html', 'const', 'debug'])
+const KEYWORD_BLOCK = new Set(['const', 'let'])
 
 const PREFIX_MAPPING: Record<number, Set<string>> = {
 	[codes.numberSign]: NUMBER_SIGN_BLOCK,
@@ -40,8 +41,16 @@ const svelteBlockTokenizer: Construct = {
 
 		function open(code: Code) {
 			if (code === codes.eof || markdownLineEndingOrSpace(code)) return nok(code)
-			tagSet = PREFIX_MAPPING[code] ?? null
-			tagNameBuffer = []
+
+			if (asciiAlpha(code)) {
+				tagSet = KEYWORD_BLOCK
+				tagNameBuffer = [code]
+			} else {
+				tagSet = PREFIX_MAPPING[code]
+				tagNameBuffer = []
+			}
+
+			if (tagSet == null) return nok(code)
 			effects.consume(code)
 			return blockName
 		}
