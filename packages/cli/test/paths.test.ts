@@ -11,7 +11,7 @@ afterEach(() => {
 
 describe('resolveInsideRoot', async () => {
 	vi.spyOn(process, 'cwd').mockReturnValue('/home')
-	const { resolveInsideRoot } = await import('../src/paths.ts')
+	const { resolveInsideRoot } = await import('../src/helper/paths.ts')
 
 	it('should return resolved when absolute is inside', () => {
 		expect(resolveInsideRoot('/home/me/slide', '/home/me/slide/01-decko/slide.md')).toEqual({
@@ -34,7 +34,7 @@ describe('resolveInsideRoot', async () => {
 })
 
 describe('resolveViteCacheDir', async () => {
-	const { resolveViteCacheDir } = await import('../src/paths.ts')
+	const { resolveViteCacheDir } = await import('../src/helper/paths.ts')
 
 	it('should use a separate cache per deck', () => {
 		const first = resolveViteCacheDir('/decks/first')
@@ -43,5 +43,52 @@ describe('resolveViteCacheDir', async () => {
 		expect(first).toContain(path.join('decko-vite'))
 		expect(first).not.toBe(second)
 		expect(resolveViteCacheDir('/decks/first')).toBe(first)
+	})
+})
+
+describe('path helpers', async () => {
+	const { isIgnoredPath, isWatchedFile, resolveSource, toPosixPath, toSystemPath, userCwd, resolveUser } =
+		await import('../src/helper/paths.ts')
+
+	it('should detect ignored and watched paths', () => {
+		expect(isIgnoredPath('.hidden/slide.md')).toBe(true)
+		expect(isIgnoredPath('node_modules/pkg/slide.md')).toBe(true)
+		expect(isIgnoredPath('dist/slide.md')).toBe(true)
+		expect(isIgnoredPath('coverage/slide.md')).toBe(true)
+		expect(isIgnoredPath('out/slide.md')).toBe(true)
+		expect(isIgnoredPath('dist_pdf/slide.pdf')).toBe(true)
+		expect(isIgnoredPath('slides/slide.md')).toBe(false)
+
+		expect(isWatchedFile('slide.md')).toBe(true)
+		expect(isWatchedFile('STYLE.CSS')).toBe(true)
+		expect(isWatchedFile('image.png')).toBe(false)
+	})
+
+	it('should resolve source paths inside the root', () => {
+		expect(resolveSource('/deck', '/deck/slides', 'image.png')).toEqual({
+			absolute: '/deck/slides/image.png',
+			relative: 'slides/image.png'
+		})
+		expect(resolveSource('/deck', '/deck/slides', '/deck/logo.png')).toEqual({
+			absolute: '/deck/logo.png',
+			relative: 'logo.png'
+		})
+		expect(resolveSource('/deck', '/deck/slides', '/logo.png')).toEqual({
+			absolute: '/deck/slides/logo.png',
+			relative: 'slides/logo.png'
+		})
+		expect(resolveSource('/deck', '/deck/slides', '../../outside.png')).toBeUndefined()
+		expect(resolveSource('/deck', '/deck', '.cache/image.png')).toBeUndefined()
+	})
+
+	it('should convert between system and posix paths', () => {
+		const system = toSystemPath('a/b/c.png')
+		expect(system).toBe(path.join('a', 'b', 'c.png'))
+		expect(toPosixPath(system)).toBe('a/b/c.png')
+	})
+
+	it('should resolve user paths from the captured cwd', () => {
+		expect(userCwd).toBe('/home')
+		expect(resolveUser('deck')).toBe(path.resolve('/home', 'deck'))
 	})
 })

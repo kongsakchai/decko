@@ -457,6 +457,77 @@ describe('component flow extension', async () => {
 		})
 	})
 
+	describe('component fallback flow', () => {
+		it('should parse a component tag with svelte attributes across lines', async () => {
+			const node = parser.parse('<Component {...props}>\ncontent')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({
+				type: 'html',
+				value: '<Component {...props}>\ncontent'
+			})
+		})
+
+		it('should parse a closing component tag with svelte attributes', async () => {
+			const node = parser.parse('</Component {...props}>')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({
+				type: 'html',
+				value: '</Component {...props}>'
+			})
+		})
+
+		it('should parse a custom element with svelte attributes across lines', async () => {
+			const node = parser.parse('<my-widget {...props}>\ncontent')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({
+				type: 'html',
+				value: '<my-widget {...props}>\ncontent'
+			})
+		})
+
+		it('should stop component fallback flow at a blank line', async () => {
+			const node = parser.parse('<Component {...props}>\n\nnext')
+
+			expect(node.children).toHaveLength(2)
+			expect(node.children[0]).toMatchObject({
+				type: 'html',
+				value: '<Component {...props}>'
+			})
+			expect(node.children[1]).toMatchObject({ type: 'paragraph' })
+		})
+
+		it('should end component fallback flow at eof after a newline', async () => {
+			const node = parser.parse('<Component {...props}>\n')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({
+				type: 'html',
+				value: '<Component {...props}>'
+			})
+		})
+
+		it('should parse component fallback flow after a lazy blockquote line', async () => {
+			const node = parser.parse('> decko\n<Component {...props}>\ncontent')
+
+			expect(node.children).toHaveLength(2)
+			expect(node.children[0]).toMatchObject({ type: 'blockquote' })
+			expect(node.children[1]).toMatchObject({
+				type: 'html',
+				value: '<Component {...props}>\ncontent'
+			})
+		})
+
+		it('should allow component fallback flow to continue on a non-lazy line in blockquote', async () => {
+			const node = parser.parse('> <Component {...props}>\n> content')
+
+			expect(node.children).toHaveLength(1)
+			expect(node.children[0]).toMatchObject({ type: 'blockquote' })
+		})
+	})
+
 	it('should return paragraph when invalid syntax', () => {
 		const testcase = ['<!9', '<!- ', '<![CD ', '<@', '<d@', '<div/@']
 

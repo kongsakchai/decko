@@ -44,9 +44,20 @@ describe('createSlideParser', () => {
 
 	it('should apply page directive', async () => {
 		const parser = createSlideParser()
-		const result = await parser.parse('<!-- title: Local -->\n\n# Hi')
+		const result = await parser.parse('<!--local\ntitle: Local\n-->\n\n# Hi')
 
 		expect(result.slides[0].directive).toEqual({ title: 'Local' })
+	})
+
+	it('should apply global directive to all slides and collect note', async () => {
+		const parser = createSlideParser()
+		const result = await parser.parse(
+			'<!--global\ntheme: dark\n-->\n\n# One\n\n<!-- speaker note -->\n\n---\n\n# Two'
+		)
+
+		expect(result.slides[0].directive).toEqual({ theme: 'dark' })
+		expect(result.slides[1].directive).toEqual({ theme: 'dark' })
+		expect(result.slides[0].note).toBe('speaker note')
 	})
 
 	it('should pass options to transformers', async () => {

@@ -25,7 +25,7 @@ describe('pageContent', () => {
 			split: '--split-col: 1fr'
 		})
 
-		expect(content).toContain("class='slide wide'")
+		expect(content).toContain('class="slide-layout wide"')
 		expect(content).toContain('style="color:red"')
 		expect(content).toContain("layout='center'")
 		expect(content).toContain("<div class='slide-background' style='background:black'></div>")
@@ -61,7 +61,7 @@ describe('scriptContent', () => {
 		expect(content).toContain('export const data = {"title":"Test","pages":[]}')
 		expect(content).toContain("import 'custom.css'")
 		expect(content).toContain('const value = 1')
-		expect(content).not.toContain('initCopyCode()')
+		expect(content).not.toContain('registerCopyCode()')
 	})
 
 	it('should initialize copy code when the code feature is used', () => {
@@ -72,6 +72,6 @@ describe('scriptContent', () => {
 			imports: []
 		})
 
-		expect(content).toContain('initCopyCode()')
+		expect(content).toContain('registerCopyCode()')
 	})
 })

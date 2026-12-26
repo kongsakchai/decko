@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { ViewContext } from './view.svelte.js'
+import { Size, ViewContext } from './view.svelte.js'
 
 const mocks = vi.hoisted(() => ({
 	context: undefined as unknown
@@ -16,21 +16,28 @@ vi.mock('svelte', () => ({
 	]
 }))
 
-interface ViewOptions {
-	width?: number
-	height?: number
-	viewportWidth?: number
-	viewportHeight?: number
-	zoom?: number
-}
+describe('Size', () => {
+	it('should track dimensions, aspect ratio and emptiness', () => {
+		const size = new Size()
 
-function createViewContext(opts: ViewOptions = {}): ViewContext {
-	const ctx = new ViewContext(opts.width ?? 1280, opts.height ?? 720)
-	ctx.viewportWidth = opts.viewportWidth ?? 1280
-	ctx.viewportHeight = opts.viewportHeight ?? 720
-	if (opts.zoom != null) ctx.zoom = opts.zoom
-	return ctx
-}
+		expect(size.width).toBe(0)
+		expect(size.height).toBe(0)
+		expect(size.isEmpty).toBe(true)
+		expect(size.aspect).toBe(0)
+
+		size.setSize(160, 90)
+
+		expect(size.width).toBe(160)
+		expect(size.height).toBe(90)
+		expect(size.isEmpty).toBe(false)
+		expect(size.aspect).toBeCloseTo(160 / 90)
+
+		size.setSize(320)
+
+		expect(size.width).toBe(320)
+		expect(size.height).toBe(90)
+	})
+})
 
 describe('ViewContext', () => {
 	it('should create, store and retrieve the singleton context', () => {
@@ -38,106 +45,73 @@ describe('ViewContext', () => {
 
 		const ctx = ViewContext.create(1920, 1080)
 
-		expect(ctx).toMatchObject({ width: 1920, height: 1080, zoom: 1 })
+		expect(ctx.slide).toMatchObject({ width: 1920, height: 1080 })
+		expect(ctx.viewport).toMatchObject({ width: 1920, height: 1080 })
+		expect(ctx.zoom).toBe(1)
 		expect(ViewContext.get()).toBe(ctx)
 	})
 
-	it('should compute the effective scale from zoom and scale', () => {
-		const ctx = createViewContext({
-			width: 1000,
-			height: 1000,
-			viewportWidth: 1000,
-			viewportHeight: 500
+	it('should use provided options and fall back to defaults', () => {
+		const ctx = new ViewContext(1920, 1080, {
+			viewWidth: 960,
+			viewHeight: 540,
+			minZoom: 0.5,
+			maxZoom: 2
 		})
 
-		expect(ctx.scale).toBe(0.5)
-		expect(ctx.effectiveScale).toBe(0.5)
+		expect(ctx.slide).toMatchObject({ width: 1920, height: 1080 })
+		expect(ctx.viewport).toMatchObject({ width: 960, height: 540 })
+		expect(ctx.minZoom).toBe(0.5)
+		expect(ctx.maxZoom).toBe(2)
 
-		ctx.zoom = 2
+		const defaults = new ViewContext(1280, 720)
 
-		expect(ctx.effectiveScale).toBe(1)
+		expect(defaults.viewport).toMatchObject({ width: 1280, height: 720 })
+		expect(defaults.minZoom).toBe(1)
+		expect(defaults.maxZoom).toBe(3)
 	})
 
-	it('should clamp the zoom between min and max', () => {
-		const ctx = createViewContext({ zoom: 0 })
+	it('should compute the fit scale from the viewport and slide sizes', () => {
+		const heightBound = new ViewContext(1000, 1000, { viewWidth: 1000, viewHeight: 500 })
+		const widthBound = new ViewContext(1000, 1000, { viewWidth: 500, viewHeight: 1000 })
 
-		expect(ctx.zoom).toBe(1)
+		expect(heightBound.fitScale).toBe(0.5)
+		expect(widthBound.fitScale).toBe(0.5)
+		expect(heightBound.effectiveScale).toBe(0.5)
 
-		ctx.zoom = 99
+		heightBound.zoom = 2
 
-		expect(ctx.zoom).toBe(3)
-	})
-
-	it('should create a context with default values', () => {
-		const ctx = createViewContext()
-
-		expect(ctx.width).toBe(1280)
-		expect(ctx.height).toBe(720)
-		expect(ctx.viewportWidth).toBe(1280)
-		expect(ctx.viewportHeight).toBe(720)
-		expect(ctx.zoom).toBe(1)
-		expect(ctx.scale).toBe(1)
-	})
-
-	it('should use provided values', () => {
-		const ctx = createViewContext({
-			width: 1920,
-			height: 1080,
-			viewportWidth: 960,
-			viewportHeight: 540,
-			zoom: 2
-		})
-
-		expect(ctx).toMatchObject({
-			width: 1920,
-			height: 1080,
-			viewportWidth: 960,
-			viewportHeight: 540,
-			zoom: 2
-		})
-		expect(ctx.scale).toBe(0.5)
-	})
-
-	it('should fall back to defaults for missing values', () => {
-		const ctx = createViewContext({ zoom: 2 })
-
-		expect(ctx.width).toBe(1280)
-		expect(ctx.height).toBe(720)
-		expect(ctx.viewportWidth).toBe(1280)
-		expect(ctx.viewportHeight).toBe(720)
-		expect(ctx.zoom).toBe(2)
-	})
-
-	it('should scale to fit the viewport height', () => {
-		const ctx = createViewContext({
-			width: 1000,
-			height: 1000,
-			viewportWidth: 1000,
-			viewportHeight: 500
-		})
-
-		expect(ctx.scale).toBe(0.5)
-	})
-
-	it('should scale to fit the viewport width', () => {
-		const ctx = createViewContext({
-			width: 1000,
-			height: 1000,
-			viewportWidth: 500,
-			viewportHeight: 500
-		})
-
-		expect(ctx.scale).toBe(0.5)
+		expect(heightBound.effectiveScale).toBe(1)
+		expect(heightBound.isZoomed).toBe(true)
 	})
 
 	it.each([
-		['width', { width: -1 }],
-		['height', { height: -1 }],
-		['viewport width', { viewportWidth: -1 }],
-		['viewport height', { viewportHeight: -1 }]
-	])('should return zero scale when %s is invalid', (_, source) => {
-		const ctx = createViewContext(source)
+		['slide width', { viewWidth: 500, slideWidth: 0 }],
+		['slide height', { viewHeight: 500, slideHeight: 0 }],
+		['viewport width', { viewWidth: 0 }],
+		['viewport height', { viewHeight: 0 }]
+	])('should return zero fit scale when %s is invalid', (_, opts: Record<string, number>) => {
+		const ctx = new ViewContext(opts.slideWidth ?? 1000, opts.slideHeight ?? 1000, {
+			viewWidth: opts.viewWidth ?? 1000,
+			viewHeight: opts.viewHeight ?? 1000
+		})
 
-		expect(ctx.scale).toBe(0)
+		expect(ctx.fitScale).toBe(0)
+	})
+
+	it('should clamp zoom between min and max and report zoom state', () => {
+		const ctx = new ViewContext(1000, 1000, { minZoom: 0.5, maxZoom: 2 })
+
+		expect(ctx.isZoomed).toBe(true)
+
+		ctx.zoom = 0
+
+		expect(ctx.zoom).toBe(0.5)
+		expect(ctx.isZoomed).toBe(false)
+
+		ctx.zoom = 99
+
+		expect(ctx.zoom).toBe(2)
+		expect(ctx.isZoomed).toBe(true)
 	})
 })

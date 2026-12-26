@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Context } from '../../src/context'
-import { isIgnoredPath, resolveInsideRoot, resolveSource } from '../../src/paths'
+import { isIgnoredPath, resolveInsideRoot, resolveSource } from '../../src/helper/paths'
 import { slideHmrPlugin } from '../../src/vite/hmr'
 
 const root = '/deck'
@@ -57,28 +57,28 @@ function setup(modules: Record<string, ReturnType<typeof createModule>> = {}) {
 
 describe('paths', () => {
 	it('should return the absolute and relative path inside the root', () => {
-		expect(resolveSource(root, '/deck/slides/intro.md')).toEqual({
+		expect(resolveSource(root, root, '/deck/slides/intro.md')).toEqual({
 			absolute: '/deck/slides/intro.md',
 			relative: 'slides/intro.md'
 		})
 	})
 
 	it('should resolve relative paths against the root', () => {
-		expect(resolveSource(root, 'slides/intro.md')).toEqual({
+		expect(resolveSource(root, root, 'slides/intro.md')).toEqual({
 			absolute: '/deck/slides/intro.md',
 			relative: 'slides/intro.md'
 		})
 	})
 
 	it('should treat absolute paths outside the root as web-root paths', () => {
-		expect(resolveSource(root, '/image.png')).toEqual({
+		expect(resolveSource(root, root, '/image.png')).toEqual({
 			absolute: '/deck/image.png',
 			relative: 'image.png'
 		})
 	})
 
 	it('should reject paths that escape the root', () => {
-		expect(resolveSource(root, '../intro.md')).toBeUndefined()
+		expect(resolveSource(root, root, '../intro.md')).toBeUndefined()
 	})
 
 	it('should reject absolute paths outside the root', () => {
@@ -87,19 +87,19 @@ describe('paths', () => {
 
 	it('should ignore hidden directories inside the root only', () => {
 		const hiddenRoot = '/home/user/.config/work'
-		expect(resolveSource(hiddenRoot, `${hiddenRoot}/slides/intro.md`)).toEqual({
+		expect(resolveSource(hiddenRoot, hiddenRoot, `${hiddenRoot}/slides/intro.md`)).toEqual({
 			absolute: `${hiddenRoot}/slides/intro.md`,
 			relative: 'slides/intro.md'
 		})
 	})
 
 	it('should reject hidden and generated directories', () => {
-		expect(resolveSource(root, '/deck/.cache/intro.md')).toBeUndefined()
-		expect(resolveSource(root, '/deck/node_modules/intro.md')).toBeUndefined()
-		expect(resolveSource(root, '/deck/dist/intro.md')).toBeUndefined()
-		expect(resolveSource(root, '/deck/coverage/intro.md')).toBeUndefined()
-		expect(resolveSource(root, '/deck/out/intro.md')).toBeUndefined()
-		expect(resolveSource(root, '/deck/dist_pdf/intro.md')).toBeUndefined()
+		expect(resolveSource(root, root, '/deck/.cache/intro.md')).toBeUndefined()
+		expect(resolveSource(root, root, '/deck/node_modules/intro.md')).toBeUndefined()
+		expect(resolveSource(root, root, '/deck/dist/intro.md')).toBeUndefined()
+		expect(resolveSource(root, root, '/deck/coverage/intro.md')).toBeUndefined()
+		expect(resolveSource(root, root, '/deck/out/intro.md')).toBeUndefined()
+		expect(resolveSource(root, root, '/deck/dist_pdf/intro.md')).toBeUndefined()
 	})
 
 	it('should detect ignored paths', () => {

@@ -44,7 +44,7 @@ describe('stepExtension', () => {
 		stepExtension(ctx)
 
 		expect(ctx.currentSlide.directive).toEqual({ step: 1 })
-		expect(ctx.nodeAttrs.class).toBe("{stepperClass('compressed',step)}")
+		expect(ctx.nodeAttrs.class).toBe("{stepClass('compressed',step)}")
 	})
 
 	it('should add and remove classes with step ranges', () => {
@@ -53,7 +53,7 @@ describe('stepExtension', () => {
 		stepExtension(ctx)
 
 		expect(ctx.currentSlide.directive).toEqual({ step: 3 })
-		expect(ctx.nodeAttrs.class).toBe("{stepperClass('compressed',step)}")
+		expect(ctx.nodeAttrs.class).toBe("{stepClass('compressed',step)}")
 	})
 
 	it('should keep the highest step from attributes and directive state', () => {
@@ -70,7 +70,7 @@ describe('stepExtension', () => {
 
 		stepExtension(ctx)
 
-		expect(ctx.nodeAttrs.class).toBe("box {stepperClass('compressed',step)}")
+		expect(ctx.nodeAttrs.class).toBe("box {stepClass('compressed',step)}")
 		expect(ctx.nodeAttrs.svelteExpression).toEqual(['existing'])
 	})
 
@@ -86,7 +86,7 @@ describe('stepExtension', () => {
 		stepExtension(ctx)
 
 		expect(ctx.currentSlide.directive).toEqual({ step: 3 })
-		expect(ctx.nodeAttrs.class).toBe("{stepperClass('compressed',step)}")
+		expect(ctx.nodeAttrs.class).toBe("{stepClass('compressed',step)}")
 	})
 
 	it('should encode every matching step rule', () => {
@@ -106,7 +106,7 @@ describe('stepExtension', () => {
 		stepExtension(ctx)
 
 		expect(ctx.currentSlide.directive).toEqual({ step: 0 })
-		expect(ctx.nodeAttrs.class).toBe("{stepperClass('compressed',step)}")
+		expect(ctx.nodeAttrs.class).toBe("{stepClass('compressed',step)}")
 		expect(mocks.compressToBase64).toHaveBeenCalledWith(
 			'[{"class":["hidden"],"active":1,"inactive":3},{"class":["hidden"],"active":3}]'
 		)

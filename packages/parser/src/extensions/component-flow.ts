@@ -48,7 +48,7 @@ const componentFlowTokenizer: Construct = {
 			) {
 				const name = String.fromCodePoint(...tagName)
 				const lower = name.toLowerCase()
-				const first = tagName[0] ?? 0
+				const first = tagName[0] as number
 				const isComponent = first >= codes.uppercaseA && first <= codes.uppercaseZ
 				const isCustomElement = tagName.includes(codes.dash)
 				if (

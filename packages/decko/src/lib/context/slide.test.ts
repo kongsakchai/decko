@@ -97,6 +97,18 @@ describe('SlideContext', () => {
 		expect(ctx.pageStep(4)).toBe(0)
 	})
 
+	it('should return the note of a page', () => {
+		const ctx = new SlideContextClass({
+			title: 'Test',
+			pages: [{ page: 1, note: 'first note' }, { page: 2 }]
+		})
+
+		expect(ctx.note()).toBe('first note')
+		expect(ctx.note(2)).toBe('')
+		expect(ctx.note(0)).toBe('')
+		expect(ctx.note(3)).toBe('')
+	})
+
 	it('should clamp values and set the action on goto', () => {
 		const ctx = createContext()
 

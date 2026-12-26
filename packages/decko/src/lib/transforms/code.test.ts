@@ -176,7 +176,7 @@ describe('codeHighlighter', () => {
 		const ctx = createContext({
 			lang: 'javascript',
 			code: 'line1\n>>>>>\nline2',
-			nodeAttrs: { codeStep: 1, step: '1', at: '2' }
+			nodeAttrs: { stepCode: 1, step: '1', at: '2' }
 		})
 
 		const result = await codeHighlighter(ctx)
@@ -195,7 +195,7 @@ describe('codeHighlighter', () => {
 	})
 
 	it('should default the magic move start to zero', async () => {
-		const ctx = createContext({ code: 'line1', nodeAttrs: { codeStep: 1, step: '1' } })
+		const ctx = createContext({ code: 'line1', nodeAttrs: { stepCode: 1, step: '1' } })
 
 		const result: any = await codeHighlighter(ctx)
 
@@ -204,7 +204,7 @@ describe('codeHighlighter', () => {
 	})
 
 	it('should ignore an invalid at attribute', async () => {
-		const ctx = createContext({ code: 'line1', nodeAttrs: { codeStep: 1, step: '1', at: 'abc' } })
+		const ctx = createContext({ code: 'line1', nodeAttrs: { stepCode: 1, step: '1', at: 'abc' } })
 
 		const result: any = await codeHighlighter(ctx)
 

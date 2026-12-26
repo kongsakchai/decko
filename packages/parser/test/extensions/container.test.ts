@@ -59,7 +59,7 @@ describe('container extension', async () => {
 	})
 
 	it('should still return container, even if the syntax is incomplete.', async () => {
-		const testcase = ['::div', '::div\n', '::div\ndecko']
+		const testcase = ['::div', '::div\n', '::div\ndecko', '::div\n::div\n']
 
 		for (const str of testcase) {
 			const node = parser.parse(str)

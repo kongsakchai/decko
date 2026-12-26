@@ -65,7 +65,12 @@ function mockParseResult(
 	mocks.parse.mockResolvedValue({
 		slides: options.slides ?? [
 			{ index: 0, directive: {}, content: '<h1>One</h1>' },
-			{ index: 1, directive: { class: 'wide', split: 2, step: 2, note: 'note' }, content: '<p>Two</p>' }
+			{
+				index: 1,
+				directive: { class: 'wide', split: 2, step: 2 },
+				content: '<p>Two</p>',
+				note: 'note'
+			}
 		],
 		script: options.script ?? ['const answer = 42'],
 		style: options.style ?? ['.a { color: red; }'],
@@ -120,7 +125,7 @@ describe('decko', () => {
 		expect(result?.code).toContain('export const data =')
 		expect(result?.code).toContain('<script lang="ts">')
 		expect(result?.code).toContain('<style lang="postcss">')
-		expect(result?.code).toContain('initCopyCode()')
+		expect(result?.code).toContain('registerCopyCode()')
 	})
 
 	it('should map slide directives to page content', async () => {
@@ -132,7 +137,7 @@ describe('decko', () => {
 			filename: 'deck.svelte.md'
 		})) ?? { code: '' }
 
-		expect(code).toContain("class='slide wide'")
+		expect(code).toContain('class="slide-layout wide"')
 		expect(code).toContain('<div class="split" style="--split-col: repeat(2,1fr)"><p>Two</p></div>')
 		expect(code).toContain("layout='default'")
 		expect(code).toContain("data-page='1'")
@@ -168,7 +173,7 @@ describe('decko', () => {
 		expect(code).toContain('import __assets0 from "img.png"')
 		expect(code).toContain("import '@deckomd/decko/themes/claude.css'")
 		expect(code).toContain("import 'main.css'")
-		expect(code).toContain("import { stepperClass } from '@deckomd/decko/logic/stepper'")
+		expect(code).toContain("import { stepClass } from '@deckomd/decko/logic/step'")
 	})
 
 	it('should include script fragments and style fragments from the parser', async () => {
@@ -257,6 +262,6 @@ describe('decko', () => {
 
 		expect(result?.code).toBeDefined()
 		expect(result?.code).not.toContain('<style')
-		expect(result?.code).not.toContain('initCopyCode()')
+		expect(result?.code).not.toContain('registerCopyCode()')
 	})
 })

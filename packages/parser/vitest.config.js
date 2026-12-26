@@ -11,10 +11,10 @@ export default defineConfig({
 			exclude: ['src/global.d.ts', 'src/index.ts'],
 			thresholds: {
 				perFile: true,
-				lines: 80,
-				functions: 80,
-				branches: 80,
-				statements: 80
+				lines: 100,
+				functions: 100,
+				branches: 100,
+				statements: 100
 			},
 			reporter: ['text', 'text-summary', 'html']
 		}
