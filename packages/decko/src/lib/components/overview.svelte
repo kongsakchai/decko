@@ -45,7 +45,7 @@
 		bind:this={div}
 		transition:fade={{ duration: 200 }}
 		id="overview-container"
-		class="fixed top-0 left-0 h-screen w-screen overflow-scroll bg-black/20 p-6"
+		class="fixed top-0 left-0 h-screen w-screen overflow-scroll bg-black/20 p-6 backdrop-blur-sm dark:bg-white/10"
 		bind:clientWidth={viewWidth}
 	>
 		<div class="mx-auto grid w-fit grid-cols-4 gap-16" id="overview-layout" style:zoom={(viewWidth / 1280) * scale}>
